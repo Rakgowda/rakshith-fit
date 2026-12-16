@@ -1,7 +1,28 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { buttonStyles } from "./ui";
+
+/**
+ * Accepts an Indian mobile number: 10 digits starting with 6, 7, 8 or 9.
+ * Spaces, dashes, brackets and a leading +91, 91 or 0 are allowed and
+ * stripped. Returns the bare 10 digits, or null if the number isn't valid.
+ */
+export function normalizeIndianMobile(input: string): string | null {
+  let digits = input.trim();
+  if (!/^\+?[\d\s()-]+$/.test(digits)) return null;
+  digits = digits.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+  else if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+  return /^[6-9]\d{9}$/.test(digits) ? digits : null;
+}
+
+function phoneError(value: string): string {
+  if (!value.trim()) return "Please enter your WhatsApp number.";
+  return normalizeIndianMobile(value)
+    ? ""
+    : "Enter a 10-digit Indian mobile number, like 98765 43210.";
+}
 
 type Props = {
   whatsapp: string;
@@ -16,14 +37,26 @@ type Props = {
  */
 export function ContactForm({ whatsapp, goals, plans }: Props) {
   const [sent, setSent] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [phoneTouched, setPhoneTouched] = useState(false);
+  const phoneErrorId = useId();
+  const currentPhoneError = phoneTouched ? phoneError(phone) : "";
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const mobile = normalizeIndianMobile(phone);
+    if (!mobile) {
+      setPhoneTouched(true);
+      setSent(false);
+      form.querySelector<HTMLInputElement>('input[name="phone"]')?.focus();
+      return;
+    }
+    const data = new FormData(form);
     const lines = [
       "Hi! I'd like to book a free consult.",
       `Name: ${data.get("name")}`,
-      `Phone: ${data.get("phone")}`,
+      `Phone: +91 ${mobile}`,
       `Goal: ${data.get("goal")}`,
       `Interested in: ${data.get("plan")}`,
       data.get("message") ? `About me: ${data.get("message")}` : "",
@@ -46,7 +79,26 @@ export function ContactForm({ whatsapp, goals, plans }: Props) {
         </label>
         <label className="block text-sm font-medium">
           WhatsApp number
-          <input name="phone" required type="tel" autoComplete="tel" className={field} placeholder="+91" />
+          <input
+            name="phone"
+            required
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            maxLength={17}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            onBlur={() => setPhoneTouched(true)}
+            aria-invalid={currentPhoneError ? true : undefined}
+            aria-describedby={currentPhoneError ? phoneErrorId : undefined}
+            className={`${field} ${currentPhoneError ? "border-red-400 focus:border-red-400" : ""}`}
+            placeholder="98765 43210"
+          />
+          {currentPhoneError && (
+            <span id={phoneErrorId} className="mt-2 block text-sm font-normal text-red-400">
+              {currentPhoneError}
+            </span>
+          )}
         </label>
         <label className="block text-sm font-medium">
           Main goal
