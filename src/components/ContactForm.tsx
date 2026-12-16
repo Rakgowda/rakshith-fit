@@ -35,6 +35,51 @@ type Props = {
  * and works on any host. To collect enquiries by email instead, post the
  * form data to a service like Formspree or to a Next.js route handler.
  */
+/**
+ * A select styled like the text inputs: no native chrome, so the text starts
+ * at the same place in every browser (Safari indents native selects), with
+ * our own chevron on the right.
+ */
+function SelectField({
+  name,
+  options,
+  defaultValue,
+  className,
+}: {
+  name: string;
+  options: string[];
+  defaultValue: string;
+  className: string;
+}) {
+  return (
+    <span className="relative mt-2 block">
+      <select
+        name={name}
+        defaultValue={defaultValue}
+        className={`${className.replace("mt-2 ", "")} cursor-pointer appearance-none truncate pr-11`}
+      >
+        {options.map((o) => (
+          <option key={o} value={o} className="bg-panel text-white">
+            {o}
+          </option>
+        ))}
+      </select>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted"
+      >
+        <path d="m5 7.5 5 5 5-5" />
+      </svg>
+    </span>
+  );
+}
+
 export function ContactForm({ whatsapp, goals, plans }: Props) {
   const [sent, setSent] = useState(false);
   const [phone, setPhone] = useState("");
@@ -68,7 +113,7 @@ export function ContactForm({ whatsapp, goals, plans }: Props) {
   }
 
   const field =
-    "mt-2 w-full rounded-xl border border-line bg-ink px-4 py-3 text-white placeholder:text-muted/60 focus:border-accent focus:outline-none";
+    "mt-2 block h-12 w-full rounded-xl border border-line bg-ink px-4 text-base leading-6 font-normal text-white placeholder:text-muted/60 focus:border-accent focus:outline-none";
 
   return (
     <form onSubmit={handleSubmit} className="rounded-3xl border border-line bg-panel p-6 sm:p-8">
@@ -100,29 +145,25 @@ export function ContactForm({ whatsapp, goals, plans }: Props) {
             </span>
           )}
         </label>
-        <label className="block text-sm font-medium">
+        <label className="block text-sm font-medium sm:col-span-2">
           Main goal
-          <select name="goal" className={field} defaultValue={goals[0]}>
-            {goals.map((g) => (
-              <option key={g}>{g}</option>
-            ))}
-          </select>
+          <SelectField name="goal" defaultValue={goals[0]} options={goals} className={field} />
         </label>
-        <label className="block text-sm font-medium">
+        <label className="block text-sm font-medium sm:col-span-2">
           Program
-          <select name="plan" className={field} defaultValue="Not sure yet">
-            <option>Not sure yet</option>
-            {plans.map((p) => (
-              <option key={p}>{p}</option>
-            ))}
-          </select>
+          <SelectField
+            name="plan"
+            defaultValue="Not sure yet"
+            options={["Not sure yet", ...plans]}
+            className={field}
+          />
         </label>
         <label className="block text-sm font-medium sm:col-span-2">
           Tell me about your routine (optional)
           <textarea
             name="message"
             rows={4}
-            className={field}
+            className={`${field} h-auto py-3`}
             placeholder="Your job, how often you train now, any injuries..."
           />
         </label>
