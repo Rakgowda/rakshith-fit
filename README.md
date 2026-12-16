@@ -32,7 +32,11 @@ The form doesn't need a backend. When someone submits it, WhatsApp opens with th
 
 **Vercel (easiest):** push the folder to a GitHub repository, import it at vercel.com/new, and press Deploy. No settings are needed. Add your domain in the project's Domains settings.
 
-**Any static host (Netlify, GitHub Pages, cPanel, S3):** build plain HTML files and upload the `out` folder.
+**GitHub Pages:** the workflow in `.github/workflows/deploy-pages.yml` builds the static site and publishes it on every push to `main`. Turn it on once in the repo's Settings > Pages by setting Source to "GitHub Actions". On GitHub's free plan the repository has to be public for Pages to work. The site is then at `https://<your-user>.github.io/<repo>/`.
+
+If you later point your own domain (like rakshith.fit) at GitHub Pages, change `BASE_PATH` in the workflow to `""`, because the site will be served from the root instead of a sub-folder.
+
+**Any other static host (Netlify, cPanel, S3):** build plain HTML files and upload the `out` folder.
 
 ```bash
 STATIC_EXPORT=1 npm run build

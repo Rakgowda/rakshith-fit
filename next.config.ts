@@ -1,12 +1,22 @@
 import type { NextConfig } from "next";
 
 // Set STATIC_EXPORT=1 to build a plain HTML/CSS/JS site into ./out
-// (for hosts without Node, like Netlify Drop, GitHub Pages or cPanel).
+// (for hosts without Node, like GitHub Pages, Netlify or cPanel).
 // Leave it unset on Vercel.
 const isStaticExport = process.env.STATIC_EXPORT === "1";
 
+// Sub-folder the site is served from, e.g. "/rakshith-fit" for
+// https://rakgowda.github.io/rakshith-fit/. Leave empty on your own domain.
+const basePath = process.env.BASE_PATH ?? "";
+
 const nextConfig: NextConfig = {
-  ...(isStaticExport ? { output: "export", images: { unoptimized: true } } : {}),
+  ...(isStaticExport
+    ? {
+        output: "export",
+        images: { unoptimized: true },
+        ...(basePath ? { basePath, assetPrefix: basePath } : {}),
+      }
+    : {}),
   turbopack: {
     rules: {
       "*.css": {
