@@ -1,0 +1,47 @@
+import type { ReactNode } from "react";
+
+export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`mx-auto w-full max-w-6xl px-5 sm:px-8 ${className}`}>{children}</div>;
+}
+
+export function SectionHeading({
+  eyebrow,
+  title,
+  intro,
+  center = false,
+}: {
+  eyebrow: string;
+  title: string;
+  intro?: string;
+  center?: boolean;
+}) {
+  return (
+    <div className={`max-w-2xl ${center ? "mx-auto text-center" : ""}`}>
+      <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">{eyebrow}</p>
+      <h2 className="mt-3 font-display text-3xl leading-tight font-semibold tracking-tight uppercase sm:text-5xl">
+        {title}
+      </h2>
+      {intro ? <p className="mt-4 text-lg text-muted">{intro}</p> : null}
+    </div>
+  );
+}
+
+const base =
+  "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
+export const buttonStyles = {
+  primary: `${base} bg-accent text-ink hover:bg-accent-strong`,
+  secondary: `${base} border border-line text-white hover:border-accent hover:text-accent`,
+};
+
+export function CheckIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className={`size-5 shrink-0 ${className}`}>
+      <path
+        fillRule="evenodd"
+        d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0L3.3 9.7a1 1 0 1 1 1.4-1.4l3.8 3.8 6.8-6.8a1 1 0 0 1 1.4 0Z"
+        clipRule="evenodd"
+      />
+    </svg>
+  );
+}

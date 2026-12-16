@@ -1,0 +1,59 @@
+# Online PT coaching website
+
+A one-page website for an online personal trainer, built with Next.js 16 (App Router), TypeScript and Tailwind CSS 4.
+
+Sections: hero, about the coach, how online coaching works, programs, client stories, FAQ and a booking form that sends enquiries to WhatsApp.
+
+## Run it locally
+
+Needs Node.js 20.9 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:3000.
+
+## Make it yours
+
+Almost everything you'll change is in **`src/content/site.ts`**: brand, contact details, the about text, programs and prices, and the FAQ.
+
+- **Photo:** replace `src/assets/coach.jpg` (keep the name, or update the import in `src/components/Hero.tsx`). A portrait photo around 4:5 works best.
+- **Client stories:** the Results section is hidden while the `testimonials` list is empty. Add real stories (with each client's permission) and it appears, with its menu link.
+- **Colours:** change the brand colours at the top of `src/app/globals.css` (`--color-accent` is the lime green).
+- **Fonts:** Inter for text and Oswald for headings, set in `src/app/layout.tsx`.
+
+## How the booking form works
+
+The form doesn't need a backend. When someone submits it, WhatsApp opens with their name, number, goal and chosen program filled in, ready to send to the number in `site.contact.whatsapp`. To get enquiries by email instead, post the form data to a service such as Formspree or to a Next.js route handler in `src/components/ContactForm.tsx`.
+
+## Deploy
+
+**Vercel (easiest):** push the folder to a GitHub repository, import it at vercel.com/new, and press Deploy. No settings are needed. Add your domain in the project's Domains settings.
+
+**Any static host (Netlify, GitHub Pages, cPanel, S3):** build plain HTML files and upload the `out` folder.
+
+```bash
+STATIC_EXPORT=1 npm run build
+```
+
+On Windows PowerShell: `$env:STATIC_EXPORT=1; npm run build`.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Local development server |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint |
+
+## Project layout
+
+```
+src/
+  app/          layout, page, globals.css, sitemap, robots
+  components/   one file per section, plus ui.tsx (shared bits)
+  content/      site.ts, all of the site's text
+```

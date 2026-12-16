@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* Brand colors: change these to restyle the whole site. */
+@theme inline {
+  --color-ink: #0b0d0c;
+  --color-panel: #141816;
+  --color-line: #262c29;
+  --color-accent: #c8f53c;
+  --color-accent-strong: #b0e01e;
+  --color-muted: #9aa39e;
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--color-ink);
+  color: #f2f5f3;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+
+/* Hide the default marker on <details> (used by the FAQ and mobile menu). */
+summary::-webkit-details-marker {
+  display: none;
+}
+summary {
+  list-style: none;
+}
