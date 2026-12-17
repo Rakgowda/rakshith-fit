@@ -156,54 +156,103 @@ export type Food = {
 };
 
 // Macros per 100 g. Approximate reference values, mostly from USDA
-// FoodData Central; brands and recipes differ, so packaged foods should
-// follow their label. Add, remove or edit rows freely.
+// FoodData Central; poha, ragi and jaggery are from the National Institute
+// of Nutrition's Indian food tables, and soya chunks from a typical pack
+// label. Brands and recipes differ, so packaged foods should follow their
+// label. Add, remove or edit rows freely.
 export const foods: Food[] = [
   // Protein
   { name: "Chicken breast", state: "raw, skinless", category: "Protein", kcal: 120, protein: 22.5, carbs: 0, fat: 2.6 },
   { name: "Chicken breast", state: "cooked, skinless", category: "Protein", kcal: 165, protein: 31, carbs: 0, fat: 3.6 },
+  { name: "Chicken thigh", state: "raw, skinless", category: "Protein", kcal: 121, protein: 19.7, carbs: 0, fat: 4.1 },
+  { name: "Mutton (goat meat)", state: "raw", category: "Protein", kcal: 109, protein: 20.6, carbs: 0, fat: 2.3 },
+  { name: "Prawns", state: "raw", category: "Protein", kcal: 85, protein: 20.1, carbs: 0, fat: 0.5 },
+  { name: "Salmon", state: "raw, farmed", category: "Protein", kcal: 208, protein: 20.4, carbs: 0, fat: 13.4 },
+  { name: "Tuna", state: "canned in water, drained", category: "Protein", kcal: 116, protein: 25.5, carbs: 0, fat: 0.8 },
   { name: "Whole egg", state: "raw (about 2 eggs)", category: "Protein", kcal: 143, protein: 12.6, carbs: 0.7, fat: 9.5 },
   { name: "Egg white", state: "raw", category: "Protein", kcal: 52, protein: 10.9, carbs: 0.7, fat: 0.2 },
   { name: "Soya chunks", state: "dry", category: "Protein", kcal: 345, protein: 52, carbs: 33, fat: 0.5 },
+  { name: "Tofu", state: "regular", category: "Protein", kcal: 76, protein: 8.1, carbs: 1.9, fat: 4.8 },
   // Dairy
   { name: "Paneer", state: "full-fat", category: "Dairy", kcal: 265, protein: 18.3, carbs: 1.2, fat: 20.8 },
   { name: "Curd (dahi)", state: "whole milk", category: "Dairy", kcal: 61, protein: 3.5, carbs: 4.7, fat: 3.3 },
   { name: "Greek yogurt", state: "plain, non-fat", category: "Dairy", kcal: 59, protein: 10.2, carbs: 3.6, fat: 0.4 },
   { name: "Milk", state: "whole (3.25% fat)", category: "Dairy", kcal: 61, protein: 3.2, carbs: 4.8, fat: 3.3 },
+  { name: "Milk", state: "skimmed", category: "Dairy", kcal: 34, protein: 3.4, carbs: 5, fat: 0.1 },
+  { name: "Buttermilk", state: "low-fat", category: "Dairy", kcal: 40, protein: 3.3, carbs: 4.8, fat: 0.9 },
+  { name: "Cheddar cheese", state: "", category: "Dairy", kcal: 403, protein: 24.9, carbs: 1.3, fat: 33.1 },
   // Dals and beans
   { name: "Moong dal", state: "dry", category: "Dals & beans", kcal: 347, protein: 23.9, carbs: 62.6, fat: 1.2 },
+  { name: "Moong dal", state: "cooked", category: "Dals & beans", kcal: 105, protein: 7, carbs: 19.2, fat: 0.4 },
+  { name: "Moong sprouts", state: "raw", category: "Dals & beans", kcal: 30, protein: 3, carbs: 5.9, fat: 0.2 },
   { name: "Toor dal", state: "dry", category: "Dals & beans", kcal: 343, protein: 21.7, carbs: 62.8, fat: 1.5 },
+  { name: "Toor dal", state: "cooked", category: "Dals & beans", kcal: 121, protein: 6.8, carbs: 23.3, fat: 0.4 },
   { name: "Masoor dal", state: "dry", category: "Dals & beans", kcal: 352, protein: 24.6, carbs: 63.4, fat: 1.1 },
   { name: "Masoor dal", state: "cooked", category: "Dals & beans", kcal: 116, protein: 9, carbs: 20.1, fat: 0.4 },
+  { name: "Urad dal", state: "dry", category: "Dals & beans", kcal: 341, protein: 25.2, carbs: 59, fat: 1.6 },
+  { name: "Chana (chickpeas)", state: "dry", category: "Dals & beans", kcal: 378, protein: 20.5, carbs: 62.9, fat: 6 },
   { name: "Chana (chickpeas)", state: "cooked", category: "Dals & beans", kcal: 164, protein: 8.9, carbs: 27.4, fat: 2.6 },
+  { name: "Rajma (kidney beans)", state: "dry", category: "Dals & beans", kcal: 333, protein: 23.6, carbs: 60, fat: 0.8 },
   { name: "Rajma (kidney beans)", state: "cooked", category: "Dals & beans", kcal: 127, protein: 8.7, carbs: 22.8, fat: 0.5 },
+  { name: "Soybeans", state: "dry", category: "Dals & beans", kcal: 446, protein: 36.5, carbs: 30.2, fat: 19.9 },
   // Grains and starches
   { name: "White rice", state: "cooked", category: "Grains & starches", kcal: 130, protein: 2.7, carbs: 28.2, fat: 0.3 },
   { name: "White rice", state: "dry", category: "Grains & starches", kcal: 365, protein: 7.1, carbs: 80, fat: 0.7 },
+  { name: "Brown rice", state: "cooked", category: "Grains & starches", kcal: 111, protein: 2.6, carbs: 23, fat: 0.9 },
   { name: "Whole wheat flour (atta)", state: "dry", category: "Grains & starches", kcal: 340, protein: 13.2, carbs: 72, fat: 2.5 },
+  { name: "Whole wheat bread", state: "", category: "Grains & starches", kcal: 247, protein: 13, carbs: 41.3, fat: 3.4 },
+  { name: "Rava (semolina)", state: "dry", category: "Grains & starches", kcal: 360, protein: 12.7, carbs: 72.8, fat: 1.1 },
+  { name: "Poha (flattened rice)", state: "dry", category: "Grains & starches", kcal: 346, protein: 6.6, carbs: 77.3, fat: 1.2 },
+  { name: "Ragi flour", state: "dry", category: "Grains & starches", kcal: 328, protein: 7.3, carbs: 72, fat: 1.3 },
   { name: "Rolled oats", state: "dry", category: "Grains & starches", kcal: 379, protein: 13.2, carbs: 67.7, fat: 6.5 },
+  { name: "Quinoa", state: "cooked", category: "Grains & starches", kcal: 120, protein: 4.4, carbs: 21.3, fat: 1.9 },
   { name: "Potato", state: "raw", category: "Grains & starches", kcal: 77, protein: 2, carbs: 17.5, fat: 0.1 },
   { name: "Sweet potato", state: "raw", category: "Grains & starches", kcal: 86, protein: 1.6, carbs: 20.1, fat: 0.1 },
   // Fruit and veg
   { name: "Banana", state: "raw", category: "Fruit & veg", kcal: 89, protein: 1.1, carbs: 22.8, fat: 0.3 },
   { name: "Apple", state: "raw, with skin", category: "Fruit & veg", kcal: 52, protein: 0.3, carbs: 13.8, fat: 0.2 },
+  { name: "Mango", state: "raw", category: "Fruit & veg", kcal: 60, protein: 0.8, carbs: 15, fat: 0.4 },
+  { name: "Papaya", state: "raw", category: "Fruit & veg", kcal: 43, protein: 0.5, carbs: 10.8, fat: 0.3 },
+  { name: "Orange", state: "raw", category: "Fruit & veg", kcal: 47, protein: 0.9, carbs: 11.8, fat: 0.1 },
+  { name: "Guava", state: "raw", category: "Fruit & veg", kcal: 68, protein: 2.6, carbs: 14.3, fat: 1 },
+  { name: "Watermelon", state: "raw", category: "Fruit & veg", kcal: 30, protein: 0.6, carbs: 7.6, fat: 0.2 },
+  { name: "Dates", state: "dried", category: "Fruit & veg", kcal: 277, protein: 1.8, carbs: 75, fat: 0.2 },
   { name: "Spinach (palak)", state: "raw", category: "Fruit & veg", kcal: 23, protein: 2.9, carbs: 3.6, fat: 0.4 },
-  // Nuts and fats
+  { name: "Broccoli", state: "raw", category: "Fruit & veg", kcal: 34, protein: 2.8, carbs: 6.6, fat: 0.4 },
+  { name: "Cauliflower", state: "raw", category: "Fruit & veg", kcal: 25, protein: 1.9, carbs: 5, fat: 0.3 },
+  { name: "Green peas", state: "raw", category: "Fruit & veg", kcal: 81, protein: 5.4, carbs: 14.5, fat: 0.4 },
+  { name: "Carrot", state: "raw", category: "Fruit & veg", kcal: 41, protein: 0.9, carbs: 9.6, fat: 0.2 },
+  { name: "Tomato", state: "raw", category: "Fruit & veg", kcal: 18, protein: 0.9, carbs: 3.9, fat: 0.2 },
+  { name: "Onion", state: "raw", category: "Fruit & veg", kcal: 40, protein: 1.1, carbs: 9.3, fat: 0.1 },
+  { name: "Cucumber", state: "raw, with peel", category: "Fruit & veg", kcal: 15, protein: 0.7, carbs: 3.6, fat: 0.1 },
+  // Nuts, seeds and fats
   { name: "Peanuts", state: "raw", category: "Nuts & fats", kcal: 567, protein: 25.8, carbs: 16.1, fat: 49.2 },
+  { name: "Peanut butter", state: "smooth", category: "Nuts & fats", kcal: 588, protein: 25.1, carbs: 19.6, fat: 50.4 },
   { name: "Almonds", state: "raw", category: "Nuts & fats", kcal: 579, protein: 21.2, carbs: 21.6, fat: 49.9 },
+  { name: "Cashews", state: "raw", category: "Nuts & fats", kcal: 553, protein: 18.2, carbs: 30.2, fat: 43.9 },
+  { name: "Walnuts", state: "raw", category: "Nuts & fats", kcal: 654, protein: 15.2, carbs: 13.7, fat: 65.2 },
+  { name: "Chia seeds", state: "", category: "Nuts & fats", kcal: 486, protein: 16.5, carbs: 42.1, fat: 30.7 },
+  { name: "Flaxseeds", state: "", category: "Nuts & fats", kcal: 534, protein: 18.3, carbs: 28.9, fat: 42.2 },
+  { name: "Coconut", state: "fresh", category: "Nuts & fats", kcal: 354, protein: 3.3, carbs: 15.2, fat: 33.5 },
   { name: "Ghee", state: "", category: "Nuts & fats", kcal: 876, protein: 0.3, carbs: 0, fat: 99.5 },
+  { name: "Butter", state: "salted", category: "Nuts & fats", kcal: 717, protein: 0.9, carbs: 0.1, fat: 81.1 },
+  { name: "Cooking oil", state: "any kind", category: "Nuts & fats", kcal: 884, protein: 0, carbs: 0, fat: 100 },
+  // Sweeteners
+  { name: "Sugar", state: "white", category: "Sweeteners", kcal: 387, protein: 0, carbs: 100, fat: 0 },
+  { name: "Jaggery", state: "", category: "Sweeteners", kcal: 383, protein: 0.4, carbs: 95, fat: 0.1 },
+  { name: "Honey", state: "", category: "Sweeteners", kcal: 304, protein: 0.3, carbs: 82.4, fat: 0 },
 ];
 
 // The /macros page.
 export const macrosPage = {
   metaTitle: "Food macros per 100 g",
   metaDescription:
-    "Calories, protein, carbs and fat per 100 g for everyday Indian foods: dals, paneer, rice, atta, chicken, eggs and more.",
+    "Calories, protein, carbs and fat per 100 g for 70+ everyday foods: dals, paneer, rice, atta, poha, ragi, chicken, eggs, fruit, nuts and more.",
   eyebrow: "Food macros",
   title: "Protein, carbs and fat per 100 g",
   intro:
     "A quick reference for everyday Indian foods. Weigh your food raw or cooked to match the row you use, because cooking changes the numbers a lot.",
-  note: "Approximate values, mostly from USDA FoodData Central. Brands and recipes vary, so for packaged food go by the label.",
+  note: "Approximate values, mostly from USDA FoodData Central, with a few Indian staples from the National Institute of Nutrition's food tables. Brands and recipes vary, so for packaged food go by the label.",
   cta: {
     title: "Want a nutrition plan built around these?",
     body: "On coaching I set your calorie and protein targets and build them from the food you already eat.",

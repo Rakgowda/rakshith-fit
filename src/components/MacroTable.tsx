@@ -27,7 +27,18 @@ export function MacroTable({ foods }: { foods: Food[] }) {
 
   return (
     <div className="mt-12">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4">
+        <label htmlFor={searchId} className="sr-only">
+          Search foods
+        </label>
+        <input
+          id={searchId}
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search, e.g. paneer"
+          className="h-11 w-full rounded-full border border-line bg-ink px-5 text-base text-white placeholder:text-muted/60 focus:border-accent focus:outline-none sm:max-w-sm"
+        />
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by food group">
           {categories.map((c) => (
             <button
@@ -45,17 +56,6 @@ export function MacroTable({ foods }: { foods: Food[] }) {
             </button>
           ))}
         </div>
-        <label htmlFor={searchId} className="sr-only">
-          Search foods
-        </label>
-        <input
-          id={searchId}
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search, e.g. paneer"
-          className="h-11 w-full rounded-full border border-line bg-ink px-5 text-base text-white placeholder:text-muted/60 focus:border-accent focus:outline-none lg:w-72"
-        />
       </div>
 
       <div className="mt-6 overflow-x-auto rounded-3xl border border-line bg-ink">
