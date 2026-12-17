@@ -243,11 +243,45 @@ export const foods: Food[] = [
   { name: "Honey", state: "", category: "Sweeteners", kcal: 304, protein: 0.3, carbs: 82.4, fat: 0 },
 ];
 
+export type ProteinGoal = {
+  label: string;
+  // Grams of protein per kg of body weight per day.
+  min: number;
+  max: number;
+};
+
+// The protein calculator at the top of the /macros page. Ranges follow
+// common sports-nutrition guidance (the RDA of about 0.8 g/kg for people
+// who don't train, and 1.4 to 2.2 g/kg for people who do).
+export const proteinCalculator = {
+  eyebrow: "Protein calculator",
+  title: "How much protein do you need?",
+  intro: "Enter your weight and goal to get a daily target, split across your meals, with what one meal's worth looks like in real food.",
+  goals: [
+    { label: "Lose fat and keep muscle", min: 1.8, max: 2.2 },
+    { label: "Build muscle", min: 1.6, max: 2.2 },
+    { label: "Train to stay fit", min: 1.4, max: 1.6 },
+    { label: "General health, not training", min: 0.8, max: 1 },
+  ] satisfies ProteinGoal[],
+  // Foods shown under "One meal's worth". Each must match a row in `foods`
+  // by name and state. `piece` shows a count too, like "about 5 eggs".
+  examples: [
+    { name: "Chicken breast", state: "cooked, skinless" },
+    { name: "Whole egg", state: "raw (about 2 eggs)", piece: { singular: "egg", plural: "eggs", grams: 50 } },
+    { name: "Paneer", state: "full-fat" },
+    { name: "Soya chunks", state: "dry" },
+    { name: "Greek yogurt", state: "plain, non-fat" },
+    { name: "Moong dal", state: "cooked" },
+  ],
+  weightHint: "If you have a lot of weight to lose, enter your goal weight instead.",
+  note: "A general guide, not medical advice. If you have kidney disease or another medical condition, check with your doctor before eating more protein.",
+};
+
 // The /macros page.
 export const macrosPage = {
-  metaTitle: "Food macros per 100 g",
+  metaTitle: "Protein calculator and food macros per 100 g",
   metaDescription:
-    "Calories, protein, carbs and fat per 100 g for 70+ everyday foods: dals, paneer, rice, atta, poha, ragi, chicken, eggs, fruit, nuts and more.",
+    "Work out your daily protein target, then look up calories, protein, carbs and fat per 100 g for 70+ everyday foods: dals, paneer, rice, atta, poha, chicken, eggs and more.",
   eyebrow: "Food macros",
   title: "Protein, carbs and fat per 100 g",
   intro:

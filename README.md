@@ -2,7 +2,7 @@
 
 A one-page website for an online personal trainer, built with Next.js 16 (App Router), TypeScript and Tailwind CSS 4.
 
-Home page sections: hero, about the coach, how online coaching works, programs, client stories, FAQ and a booking form that sends enquiries to WhatsApp. A second page, `/macros`, has a searchable table of food macros per 100 g.
+Home page sections: hero, about the coach, how online coaching works, programs, client stories, FAQ and a booking form that sends enquiries to WhatsApp. A second page, `/macros`, has a protein calculator and a searchable table of food macros per 100 g.
 
 ## Run it locally
 
@@ -22,6 +22,7 @@ Almost everything you'll change is in **`src/content/site.ts`**: brand, contact 
 - **Photo:** replace `src/assets/coach.jpg` (keep the name, or update the import in `src/components/Hero.tsx`). A portrait photo around 4:5 works best.
 - **Client stories:** the Results section is hidden while the `testimonials` list is empty. Add real stories (with each client's permission) and it appears, with its menu link.
 - **Food macros:** the `/macros` page's table of calories, protein, carbs and fat per 100 g is the `foods` list in `site.ts` (page text is `macrosPage`). Add or edit rows there; a new `category` gets its own filter button automatically.
+- **Protein calculator:** the goals and their grams-per-kg ranges, and the example foods it shows for one meal, are `proteinCalculator` in `site.ts`. Example foods must match a row in `foods` (the build stops and tells you if one doesn't).
 - **Colours:** change the brand colours at the top of `src/app/globals.css` (`--color-accent` is the lime green).
 - **Fonts:** Inter for text and Oswald for headings, set in `src/app/layout.tsx`.
 - **Share picture:** the image shown when someone shares the site on WhatsApp or Instagram is made at build time from your photo and the hero text, in `src/app/og.png/route.tsx`. Open `/og.png` on the running site to see it.
