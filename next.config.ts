@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   ...(isStaticExport
     ? {
         output: "export",
+        // Writes /macros as macros/index.html, which every static host serves.
+        trailingSlash: true,
         images: { unoptimized: true },
         ...(basePath ? { basePath, assetPrefix: basePath } : {}),
       }

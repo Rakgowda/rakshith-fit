@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { menu } from "@/content/site";
 import { Container, buttonStyles } from "./ui";
 import { Logo } from "./Logo";
@@ -7,19 +8,19 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-line/60 bg-ink/85 backdrop-blur">
       <Container className="flex h-16 items-center justify-between">
-        <a href="#top" className="font-display text-xl font-semibold tracking-wide uppercase">
+        <Link href="/" className="font-display text-xl font-semibold tracking-wide uppercase">
           <Logo />
-        </a>
+        </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
           {menu.map((item) => (
-            <a key={item.href} href={item.href} className="text-sm text-muted transition hover:text-white">
+            <Link key={item.href} href={item.href} className="text-sm text-muted transition hover:text-white">
               {item.label}
-            </a>
+            </Link>
           ))}
-          <a href="#contact" className={`${buttonStyles.primary} px-5 py-2 text-sm`}>
+          <Link href="/#contact" className={`${buttonStyles.primary} px-5 py-2 text-sm`}>
             Free consult
-          </a>
+          </Link>
         </nav>
 
         {/* Mobile menu: a <details> element, so it works even before JavaScript loads. */}
@@ -38,13 +39,17 @@ export function Navbar() {
         >
           <div className="absolute right-0 mt-3 w-60 rounded-2xl border border-line bg-panel p-3 shadow-2xl">
             {menu.map((item) => (
-              <a key={item.href} href={item.href} className="block rounded-lg px-3 py-2.5 text-muted hover:bg-line/50 hover:text-white">
+              <Link
+                key={item.href}
+                href={item.href}
+                className="block rounded-lg px-3 py-2.5 text-muted hover:bg-line/50 hover:text-white"
+              >
                 {item.label}
-              </a>
+              </Link>
             ))}
-            <a href="#contact" className={`${buttonStyles.primary} mt-2 w-full py-2.5 text-sm`}>
+            <Link href="/#contact" className={`${buttonStyles.primary} mt-2 w-full py-2.5 text-sm`}>
               Book a free consult
-            </a>
+            </Link>
           </div>
         </MobileMenu>
       </Container>

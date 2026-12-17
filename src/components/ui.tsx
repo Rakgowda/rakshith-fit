@@ -9,18 +9,21 @@ export function SectionHeading({
   title,
   intro,
   center = false,
+  as: Heading = "h2",
 }: {
   eyebrow: string;
   title: string;
   intro?: string;
   center?: boolean;
+  /** Use "h1" when this is the page's main title. */
+  as?: "h1" | "h2";
 }) {
   return (
     <div className={`max-w-2xl ${center ? "mx-auto text-center" : ""}`}>
       <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">{eyebrow}</p>
-      <h2 className="mt-3 font-display text-3xl leading-tight font-semibold tracking-tight uppercase sm:text-5xl">
+      <Heading className="mt-3 font-display text-3xl leading-tight font-semibold tracking-tight uppercase sm:text-5xl">
         {title}
-      </h2>
+      </Heading>
       {intro ? <p className="mt-4 text-lg text-muted">{intro}</p> : null}
     </div>
   );

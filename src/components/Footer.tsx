@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { menu, site } from "@/content/site";
 import { Container } from "./ui";
 import { Logo } from "./Logo";
@@ -20,9 +21,9 @@ export function Footer() {
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
           {menu.map((item) => (
-            <a key={item.href} href={item.href} className="hover:text-white">
+            <Link key={item.href} href={item.href} className="hover:text-white">
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
         <div className="flex gap-4 text-sm">

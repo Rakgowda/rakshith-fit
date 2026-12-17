@@ -4,7 +4,6 @@ import { About } from "@/components/About";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Programs } from "@/components/Programs";
 import { Testimonials } from "@/components/Testimonials";
-import { Macros } from "@/components/Macros";
 import { Faq } from "@/components/Faq";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
@@ -20,7 +19,6 @@ export default function Home() {
         <HowItWorks />
         <Programs />
         {testimonials.length > 0 ? <Testimonials /> : null}
-        <Macros />
         <Faq />
         <Contact />
       </main>

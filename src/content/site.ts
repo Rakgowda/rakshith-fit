@@ -24,13 +24,15 @@ export const site = {
   },
 };
 
+// Menu links. "/#about" means the About section of the home page, so the
+// links work from every page. "/macros" is its own page.
 export const nav = [
-  { label: "About", href: "#about" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Programs", href: "#programs" },
-  { label: "Results", href: "#results" },
-  { label: "Macros", href: "#macros" },
-  { label: "FAQ", href: "#faq" },
+  { label: "About", href: "/#about" },
+  { label: "How it works", href: "/#how-it-works" },
+  { label: "Programs", href: "/#programs" },
+  { label: "Results", href: "/#results" },
+  { label: "FAQ", href: "/#faq" },
+  { label: "Food macros", href: "/macros" },
 ];
 
 export const hero = {
@@ -192,12 +194,21 @@ export const foods: Food[] = [
   { name: "Ghee", state: "", category: "Nuts & fats", kcal: 876, protein: 0.3, carbs: 0, fat: 99.5 },
 ];
 
-export const macrosSection = {
+// The /macros page.
+export const macrosPage = {
+  metaTitle: "Food macros per 100 g",
+  metaDescription:
+    "Calories, protein, carbs and fat per 100 g for everyday Indian foods: dals, paneer, rice, atta, chicken, eggs and more.",
   eyebrow: "Food macros",
   title: "Protein, carbs and fat per 100 g",
   intro:
     "A quick reference for everyday Indian foods. Weigh your food raw or cooked to match the row you use, because cooking changes the numbers a lot.",
   note: "Approximate values, mostly from USDA FoodData Central. Brands and recipes vary, so for packaged food go by the label.",
+  cta: {
+    title: "Want a nutrition plan built around these?",
+    body: "On coaching I set your calorie and protein targets and build them from the food you already eat.",
+    label: "Book a free consult",
+  },
 };
 
 export const faqs = [
@@ -241,4 +252,4 @@ export const contactSection = {
 };
 
 // Menu links, without "Results" while there are no client stories.
-export const menu = nav.filter((item) => item.href !== "#results" || testimonials.length > 0);
+export const menu = nav.filter((item) => item.href !== "/#results" || testimonials.length > 0);
