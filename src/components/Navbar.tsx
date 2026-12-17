@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { menu } from "@/content/site";
-import { Container, buttonStyles } from "./ui";
+import { instagramHandle, menu, site } from "@/content/site";
+import { Container, InstagramIcon, buttonStyles } from "./ui";
 import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 
@@ -12,12 +12,24 @@ export function Navbar() {
           <Logo />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-7 whitespace-nowrap lg:flex">
           {menu.map((item) => (
             <Link key={item.href} href={item.href} className="text-sm text-muted transition hover:text-white">
               {item.label}
             </Link>
           ))}
+          {site.contact.instagram ? (
+            <a
+              href={site.contact.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Instagram ${instagramHandle}`}
+              title={`Instagram ${instagramHandle}`}
+              className="-mx-2 flex size-9 items-center justify-center rounded-full text-muted transition hover:text-accent"
+            >
+              <InstagramIcon />
+            </a>
+          ) : null}
           <Link href="/#contact" className={`${buttonStyles.primary} px-5 py-2 text-sm`}>
             Free consult
           </Link>
@@ -47,6 +59,17 @@ export function Navbar() {
                 {item.label}
               </Link>
             ))}
+            {site.contact.instagram ? (
+              <a
+                href={site.contact.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-muted hover:bg-line/50 hover:text-white"
+              >
+                <InstagramIcon className="size-4" />
+                Instagram
+              </a>
+            ) : null}
             <Link href="/#contact" className={`${buttonStyles.primary} mt-2 w-full py-2.5 text-sm`}>
               Book a free consult
             </Link>

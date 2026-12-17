@@ -1,5 +1,5 @@
-import { contactSection, programs, site } from "@/content/site";
-import { Container, SectionHeading } from "./ui";
+import { contactSection, instagramHandle, programs, site } from "@/content/site";
+import { Container, InstagramIcon, SectionHeading } from "./ui";
 import { ContactForm } from "./ContactForm";
 
 export function Contact() {
@@ -15,6 +15,22 @@ export function Contact() {
                 {site.contact.email}
               </a>
             </p>
+            {site.contact.instagram ? (
+              <p className="flex items-center gap-2">
+                <InstagramIcon className="text-accent" />
+                <span>
+                  Follow along on Instagram:{" "}
+                  <a
+                    href={site.contact.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white underline decoration-accent underline-offset-4"
+                  >
+                    {instagramHandle}
+                  </a>
+                </span>
+              </p>
+            ) : null}
             <p>Coaching clients across India and abroad, from {site.city}.</p>
           </div>
         </div>

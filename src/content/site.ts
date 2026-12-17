@@ -18,7 +18,8 @@ export const site = {
     // WhatsApp number with country code, digits only
     whatsapp: "918088557548",
     email: "kvrakshithgowdakv@gmail.com",
-    // Social profiles, or leave "" to hide one
+    // Social profiles, or leave "" to hide one. Paste the plain profile
+    // address, without the "?utm_source=..." part Instagram adds when sharing.
     instagram: "https://www.instagram.com/rakshith.fit/",
     youtube: "",
   },
@@ -26,6 +27,11 @@ export const site = {
 
 // Menu links. "/#about" means the About section of the home page, so the
 // links work from every page. "/macros" is its own page.
+/** "@rakshith.fit" from the Instagram address, or "" if there isn't one. */
+export const instagramHandle = site.contact.instagram
+  ? `@${new URL(site.contact.instagram).pathname.split("/").filter(Boolean)[0] ?? ""}`
+  : "";
+
 export const nav = [
   { label: "About", href: "/#about" },
   { label: "How it works", href: "/#how-it-works" },

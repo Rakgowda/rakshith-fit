@@ -36,7 +36,7 @@ export function MobileMenu({ summary, children }: { summary: ReactNode; children
   return (
     <details
       ref={ref}
-      className="group relative md:hidden"
+      className="group relative lg:hidden"
       onClick={(e) => {
         if ((e.target as HTMLElement).closest("a")) e.currentTarget.open = false;
       }}
