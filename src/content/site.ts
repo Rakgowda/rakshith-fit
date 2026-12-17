@@ -45,9 +45,9 @@ export const hero = {
 export const about = {
   title: "A coach who knows what a 10-hour workday does to your body.",
   paragraphs: [
-    // TODO: rewrite in your own words
-    "By day I work in IT. Before and after work, I coach. I know the stiff back after back-to-back calls, the late releases that wipe out a week of plans, and how easy it is to skip the gym when your calendar is full.",
-    "That is why my coaching is built for real schedules: short, focused sessions, a plan that flexes when work gets busy, and support over chat so you are never guessing what to do next.",
+    "I'm Rakshith. I work full-time in IT in Bengaluru, and I coach before and after my workday. I know the stiff back after a day of back-to-back calls, the release week that wipes out every plan you made, and how easy it is to skip training when your calendar is full.",
+    "I've built my own strength around a desk job, not a free schedule. What works isn't more hours in the gym. It's a plan that fits the week you actually have, and keeps going when that week falls apart.",
+    "That's how I coach. Sessions of 45 to 60 minutes, a plan that bends when work gets busy instead of breaking, and support on WhatsApp so you're never guessing what to do next. No crash diets and no two-hour workouts, just steady progress you can keep up for years.",
   ],
   credentials: [
     "Certified personal trainer",
