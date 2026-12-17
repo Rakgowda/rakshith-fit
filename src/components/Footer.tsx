@@ -34,7 +34,7 @@ export function Footer() {
         </div>
       </Container>
       <Container className="border-t border-line py-6 text-xs text-muted">
-        © {site.brand}. All rights reserved.
+        © {new Date().getFullYear()} {site.brand}. All rights reserved.
       </Container>
     </footer>
   );

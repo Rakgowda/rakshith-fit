@@ -23,6 +23,7 @@ Almost everything you'll change is in **`src/content/site.ts`**: brand, contact 
 - **Client stories:** the Results section is hidden while the `testimonials` list is empty. Add real stories (with each client's permission) and it appears, with its menu link.
 - **Colours:** change the brand colours at the top of `src/app/globals.css` (`--color-accent` is the lime green).
 - **Fonts:** Inter for text and Oswald for headings, set in `src/app/layout.tsx`.
+- **Share picture:** the image shown when someone shares the site on WhatsApp or Instagram is made at build time from your photo and the hero text, in `src/app/og.png/route.tsx`. Open `/og.png` on the running site to see it.
 
 ## How the booking form works
 
@@ -57,7 +58,8 @@ On Windows PowerShell: `$env:STATIC_EXPORT=1; npm run build`.
 
 ```
 src/
-  app/          layout, page, globals.css, sitemap, robots
+  app/          layout, page, globals.css, sitemap, robots, og.png (share picture)
   components/   one file per section, plus ui.tsx (shared bits)
   content/      site.ts, all of the site's text
+  assets/       coach photo, and fonts for the share picture
 ```

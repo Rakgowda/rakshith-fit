@@ -31,11 +31,6 @@ type Props = {
 };
 
 /**
- * Sends enquiries straight to WhatsApp, so the site needs no backend
- * and works on any host. To collect enquiries by email instead, post the
- * form data to a service like Formspree or to a Next.js route handler.
- */
-/**
  * A select styled like the text inputs: no native chrome, so the text starts
  * at the same place in every browser (Safari indents native selects), with
  * our own chevron on the right.
@@ -80,8 +75,15 @@ function SelectField({
   );
 }
 
+/**
+ * Sends enquiries straight to WhatsApp, so the site needs no backend
+ * and works on any host. To collect enquiries by email instead, post the
+ * form data to a service like Formspree or to a Next.js route handler.
+ */
 export function ContactForm({ whatsapp, goals, plans }: Props) {
-  const [sent, setSent] = useState(false);
+  // The WhatsApp link from the last submit, kept so we can show it as a
+  // fallback in case the browser blocked the new tab.
+  const [sentUrl, setSentUrl] = useState("");
   const [phone, setPhone] = useState("");
   const [phoneTouched, setPhoneTouched] = useState(false);
   const phoneErrorId = useId();
@@ -90,26 +92,34 @@ export function ContactForm({ whatsapp, goals, plans }: Props) {
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
+    const nameInput = form.querySelector<HTMLInputElement>('input[name="name"]');
+    const name = nameInput?.value.trim() ?? "";
+    if (!name) {
+      nameInput?.setCustomValidity("Please enter your name.");
+      nameInput?.reportValidity();
+      return;
+    }
     const mobile = normalizeIndianMobile(phone);
     if (!mobile) {
       setPhoneTouched(true);
-      setSent(false);
+      setSentUrl("");
       form.querySelector<HTMLInputElement>('input[name="phone"]')?.focus();
       return;
     }
     const data = new FormData(form);
+    const message = String(data.get("message") ?? "").trim();
     const lines = [
       "Hi! I'd like to book a free consult.",
-      `Name: ${data.get("name")}`,
+      `Name: ${name}`,
       `Phone: +91 ${mobile}`,
       `Goal: ${data.get("goal")}`,
       `Interested in: ${data.get("plan")}`,
-      data.get("message") ? `About me: ${data.get("message")}` : "",
+      message ? `About me: ${message}` : "",
     ].filter(Boolean);
 
     const url = `https://wa.me/${whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
     window.open(url, "_blank", "noopener,noreferrer");
-    setSent(true);
+    setSentUrl(url);
   }
 
   const field =
@@ -120,7 +130,14 @@ export function ContactForm({ whatsapp, goals, plans }: Props) {
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block text-sm font-medium">
           Your name
-          <input name="name" required autoComplete="name" className={field} placeholder="Full name" />
+          <input
+            name="name"
+            required
+            autoComplete="name"
+            className={field}
+            placeholder="Full name"
+            onInput={(e) => e.currentTarget.setCustomValidity("")}
+          />
         </label>
         <label className="block text-sm font-medium">
           WhatsApp number
@@ -172,7 +189,16 @@ export function ContactForm({ whatsapp, goals, plans }: Props) {
         Send on WhatsApp
       </button>
       <p role="status" className="mt-4 text-center text-sm text-muted">
-        {sent ? "WhatsApp should have opened in a new tab. Just press send there." : "No spam. Your details only go to me."}
+        {sentUrl ? (
+          <>
+            WhatsApp should have opened in a new tab. Just press send there.{" "}
+            <a href={sentUrl} target="_blank" rel="noopener noreferrer" className="text-white underline decoration-accent underline-offset-4">
+              Didn&apos;t open? Tap here.
+            </a>
+          </>
+        ) : (
+          "No spam. Your details only go to me."
+        )}
       </p>
     </form>
   );
