@@ -29,6 +29,7 @@ export const nav = [
   { label: "How it works", href: "#how-it-works" },
   { label: "Programs", href: "#programs" },
   { label: "Results", href: "#results" },
+  { label: "Macros", href: "#macros" },
   { label: "FAQ", href: "#faq" },
 ];
 
@@ -139,6 +140,65 @@ export type Testimonial = {
 // permission) like this and the section appears by itself:
 // { name: "Client name", role: "Software engineer", quote: "...", result: "Lost 8 kg", placeholder: false },
 export const testimonials: Testimonial[] = [];
+
+export type Food = {
+  name: string;
+  // Shown under the name: raw, cooked, dry and so on. Matters a lot:
+  // 100 g of dry rice is about 3 times the calories of 100 g cooked.
+  state: string;
+  category: string;
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+};
+
+// Macros per 100 g. Approximate reference values, mostly from USDA
+// FoodData Central; brands and recipes differ, so packaged foods should
+// follow their label. Add, remove or edit rows freely.
+export const foods: Food[] = [
+  // Protein
+  { name: "Chicken breast", state: "raw, skinless", category: "Protein", kcal: 120, protein: 22.5, carbs: 0, fat: 2.6 },
+  { name: "Chicken breast", state: "cooked, skinless", category: "Protein", kcal: 165, protein: 31, carbs: 0, fat: 3.6 },
+  { name: "Whole egg", state: "raw (about 2 eggs)", category: "Protein", kcal: 143, protein: 12.6, carbs: 0.7, fat: 9.5 },
+  { name: "Egg white", state: "raw", category: "Protein", kcal: 52, protein: 10.9, carbs: 0.7, fat: 0.2 },
+  { name: "Soya chunks", state: "dry", category: "Protein", kcal: 345, protein: 52, carbs: 33, fat: 0.5 },
+  // Dairy
+  { name: "Paneer", state: "full-fat", category: "Dairy", kcal: 265, protein: 18.3, carbs: 1.2, fat: 20.8 },
+  { name: "Curd (dahi)", state: "whole milk", category: "Dairy", kcal: 61, protein: 3.5, carbs: 4.7, fat: 3.3 },
+  { name: "Greek yogurt", state: "plain, non-fat", category: "Dairy", kcal: 59, protein: 10.2, carbs: 3.6, fat: 0.4 },
+  { name: "Milk", state: "whole (3.25% fat)", category: "Dairy", kcal: 61, protein: 3.2, carbs: 4.8, fat: 3.3 },
+  // Dals and beans
+  { name: "Moong dal", state: "dry", category: "Dals & beans", kcal: 347, protein: 23.9, carbs: 62.6, fat: 1.2 },
+  { name: "Toor dal", state: "dry", category: "Dals & beans", kcal: 343, protein: 21.7, carbs: 62.8, fat: 1.5 },
+  { name: "Masoor dal", state: "dry", category: "Dals & beans", kcal: 352, protein: 24.6, carbs: 63.4, fat: 1.1 },
+  { name: "Masoor dal", state: "cooked", category: "Dals & beans", kcal: 116, protein: 9, carbs: 20.1, fat: 0.4 },
+  { name: "Chana (chickpeas)", state: "cooked", category: "Dals & beans", kcal: 164, protein: 8.9, carbs: 27.4, fat: 2.6 },
+  { name: "Rajma (kidney beans)", state: "cooked", category: "Dals & beans", kcal: 127, protein: 8.7, carbs: 22.8, fat: 0.5 },
+  // Grains and starches
+  { name: "White rice", state: "cooked", category: "Grains & starches", kcal: 130, protein: 2.7, carbs: 28.2, fat: 0.3 },
+  { name: "White rice", state: "dry", category: "Grains & starches", kcal: 365, protein: 7.1, carbs: 80, fat: 0.7 },
+  { name: "Whole wheat flour (atta)", state: "dry", category: "Grains & starches", kcal: 340, protein: 13.2, carbs: 72, fat: 2.5 },
+  { name: "Rolled oats", state: "dry", category: "Grains & starches", kcal: 379, protein: 13.2, carbs: 67.7, fat: 6.5 },
+  { name: "Potato", state: "raw", category: "Grains & starches", kcal: 77, protein: 2, carbs: 17.5, fat: 0.1 },
+  { name: "Sweet potato", state: "raw", category: "Grains & starches", kcal: 86, protein: 1.6, carbs: 20.1, fat: 0.1 },
+  // Fruit and veg
+  { name: "Banana", state: "raw", category: "Fruit & veg", kcal: 89, protein: 1.1, carbs: 22.8, fat: 0.3 },
+  { name: "Apple", state: "raw, with skin", category: "Fruit & veg", kcal: 52, protein: 0.3, carbs: 13.8, fat: 0.2 },
+  { name: "Spinach (palak)", state: "raw", category: "Fruit & veg", kcal: 23, protein: 2.9, carbs: 3.6, fat: 0.4 },
+  // Nuts and fats
+  { name: "Peanuts", state: "raw", category: "Nuts & fats", kcal: 567, protein: 25.8, carbs: 16.1, fat: 49.2 },
+  { name: "Almonds", state: "raw", category: "Nuts & fats", kcal: 579, protein: 21.2, carbs: 21.6, fat: 49.9 },
+  { name: "Ghee", state: "", category: "Nuts & fats", kcal: 876, protein: 0.3, carbs: 0, fat: 99.5 },
+];
+
+export const macrosSection = {
+  eyebrow: "Food macros",
+  title: "Protein, carbs and fat per 100 g",
+  intro:
+    "A quick reference for everyday Indian foods. Weigh your food raw or cooked to match the row you use, because cooking changes the numbers a lot.",
+  note: "Approximate values, mostly from USDA FoodData Central. Brands and recipes vary, so for packaged food go by the label.",
+};
 
 export const faqs = [
   {

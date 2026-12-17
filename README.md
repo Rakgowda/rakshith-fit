@@ -2,7 +2,7 @@
 
 A one-page website for an online personal trainer, built with Next.js 16 (App Router), TypeScript and Tailwind CSS 4.
 
-Sections: hero, about the coach, how online coaching works, programs, client stories, FAQ and a booking form that sends enquiries to WhatsApp.
+Sections: hero, about the coach, how online coaching works, programs, client stories, a food macros table, FAQ and a booking form that sends enquiries to WhatsApp.
 
 ## Run it locally
 
@@ -21,6 +21,7 @@ Almost everything you'll change is in **`src/content/site.ts`**: brand, contact 
 
 - **Photo:** replace `src/assets/coach.jpg` (keep the name, or update the import in `src/components/Hero.tsx`). A portrait photo around 4:5 works best.
 - **Client stories:** the Results section is hidden while the `testimonials` list is empty. Add real stories (with each client's permission) and it appears, with its menu link.
+- **Food macros:** the table of calories, protein, carbs and fat per 100 g is the `foods` list in `site.ts`. Add or edit rows there; a new `category` gets its own filter button automatically.
 - **Colours:** change the brand colours at the top of `src/app/globals.css` (`--color-accent` is the lime green).
 - **Fonts:** Inter for text and Oswald for headings, set in `src/app/layout.tsx`.
 - **Share picture:** the image shown when someone shares the site on WhatsApp or Instagram is made at build time from your photo and the hero text, in `src/app/og.png/route.tsx`. Open `/og.png` on the running site to see it.
