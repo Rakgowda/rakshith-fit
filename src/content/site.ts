@@ -104,7 +104,7 @@ export const programs: Program[] = [
       "Custom training plan",
       "Nutrition guidelines",
       "Plan update every 4 weeks",
-      "Exercise video library",
+      "Day-by-day workout plan with sets and reps",
     ],
   },
   {
