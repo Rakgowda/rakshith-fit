@@ -10,65 +10,172 @@ export type ProteinExample = Food & {
 type Props = {
   goals: ProteinGoal[];
   examples: ProteinExample[];
-  weightHint: string;
+  height: { adjustAboveBmi: number; referenceBmi: number; hint: string };
+  age: {
+    adultFrom: number;
+    olderFrom: number;
+    olderMin: number;
+    olderMax: number;
+    hint: string;
+    underAgeMessage: string;
+  };
 };
 
-const MIN_KG = 30;
-const MAX_KG = 250;
+const LIMITS = {
+  weight: { min: 30, max: 250 },
+  height: { min: 120, max: 230 },
+  age: { min: 10, max: 110 },
+};
 const MEAL_OPTIONS = [3, 4, 5];
 
 const roundTo = (n: number, step: number) => Math.round(n / step) * step;
 
-/** Daily protein target from body weight and goal, split into meals. */
-export function ProteinCalculator({ goals, examples, weightHint }: Props) {
-  const [weight, setWeight] = useState("");
+/** Reads a number field: empty, a valid number in range, or out of range. */
+function readField(raw: string, { min, max }: { min: number; max: number }) {
+  if (raw.trim() === "") return { state: "empty" as const, value: 0 };
+  const value = Number(raw.replace(",", "."));
+  if (!Number.isFinite(value) || value < min || value > max) return { state: "invalid" as const, value: 0 };
+  return { state: "ok" as const, value };
+}
+
+function NumberField({
+  label,
+  unit,
+  value,
+  onChange,
+  placeholder,
+  hint,
+  error,
+  limits,
+  step,
+}: {
+  label: string;
+  unit: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder: string;
+  hint: string;
+  error: string;
+  limits: { min: number; max: number };
+  step: string;
+}) {
+  const id = useId();
+  const hintId = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-medium">
+        {label}
+      </label>
+      <div className="relative mt-2">
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          min={limits.min}
+          max={limits.max}
+          step={step}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          aria-describedby={error || hint ? hintId : undefined}
+          aria-invalid={error ? true : undefined}
+          className={`block h-12 w-full rounded-xl border bg-ink px-4 pr-16 text-base text-white placeholder:text-muted/60 focus:outline-none ${
+            error ? "border-red-400 focus:border-red-400" : "border-line focus:border-accent"
+          }`}
+        />
+        <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-muted">{unit}</span>
+      </div>
+      {error || hint ? (
+        <p id={hintId} className={`mt-2 text-sm ${error ? "text-red-400" : "text-muted"}`}>
+          {error || hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Daily protein target from body weight and goal, split into meals.
+ * Height (optional) caps the weight used for people with a lot of body fat;
+ * age (optional) raises the minimum for older adults and turns away under-18s.
+ */
+export function ProteinCalculator({ goals, examples, height, age }: Props) {
+  const [weightRaw, setWeightRaw] = useState("");
+  const [heightRaw, setHeightRaw] = useState("");
+  const [ageRaw, setAgeRaw] = useState("");
   const [goalIndex, setGoalIndex] = useState(0);
   const [meals, setMeals] = useState(4);
-  const weightId = useId();
-  const hintId = useId();
 
-  const kg = Number(weight.replace(",", "."));
-  const hasWeight = weight.trim() !== "" && Number.isFinite(kg);
-  const valid = hasWeight && kg >= MIN_KG && kg <= MAX_KG;
+  const weight = readField(weightRaw, LIMITS.weight);
+  const heightCm = readField(heightRaw, LIMITS.height);
+  const years = readField(ageRaw, LIMITS.age);
+
+  const underAge = years.state === "ok" && years.value < age.adultFrom;
+  const older = years.state === "ok" && years.value >= age.olderFrom;
+  const ready = weight.state === "ok" && heightCm.state !== "invalid" && years.state !== "invalid" && !underAge;
+
+  // Weight the target is based on: the weight at the reference BMI when
+  // height is given and BMI is above the cut-off, otherwise actual weight.
+  const metres = heightCm.value / 100;
+  const bmi = heightCm.state === "ok" && weight.state === "ok" ? weight.value / (metres * metres) : 0;
+  const adjusted = bmi > height.adjustAboveBmi;
+  const basisKg = adjusted ? Math.round(height.referenceBmi * metres * metres) : weight.value;
+
   const goal = goals[goalIndex];
+  const perKgMin = older ? Math.max(goal.min, age.olderMin) : goal.min;
+  const perKgMax = older ? Math.max(goal.max, age.olderMax) : goal.max;
+  const raisedForAge = older && (perKgMin !== goal.min || perKgMax !== goal.max);
 
-  const low = valid ? Math.round(kg * goal.min) : 0;
-  const high = valid ? Math.round(kg * goal.max) : 0;
-  const perMeal = valid ? Math.max(5, roundTo((low + high) / 2 / meals, 5)) : 0;
+  const low = ready ? Math.round(basisKg * perKgMin) : 0;
+  const high = ready ? Math.round(basisKg * perKgMax) : 0;
+  const perMeal = ready ? Math.max(5, roundTo((low + high) / 2 / meals, 5)) : 0;
 
   const chip = "rounded-full border px-4 py-2 text-sm transition";
   const chipState = (on: boolean) =>
     on ? "border-accent bg-accent font-semibold text-ink" : "border-line text-muted hover:border-accent hover:text-white";
+  const rangeError = (name: string, unit: string, { min, max }: { min: number; max: number }) =>
+    `Enter ${name} between ${min} and ${max} ${unit}.`;
 
   return (
     <div className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
       {/* Inputs */}
       <div className="rounded-3xl border border-line bg-panel p-6 sm:p-8">
-        <label htmlFor={weightId} className="block text-sm font-medium">
-          Your weight
-        </label>
-        <div className="relative mt-2">
-          <input
-            id={weightId}
-            type="number"
-            inputMode="decimal"
-            min={MIN_KG}
-            max={MAX_KG}
-            step="0.5"
-            value={weight}
-            onChange={(e) => setWeight(e.target.value)}
-            placeholder="70"
-            aria-describedby={hintId}
-            aria-invalid={hasWeight && !valid ? true : undefined}
-            className={`block h-12 w-full rounded-xl border bg-ink px-4 pr-12 text-base text-white placeholder:text-muted/60 focus:outline-none ${
-              hasWeight && !valid ? "border-red-400 focus:border-red-400" : "border-line focus:border-accent"
-            }`}
+        <NumberField
+          label="Your weight"
+          unit="kg"
+          value={weightRaw}
+          onChange={setWeightRaw}
+          placeholder="70"
+          step="0.5"
+          limits={LIMITS.weight}
+          hint=""
+          error={weight.state === "invalid" ? rangeError("a weight", "kg", LIMITS.weight) : ""}
+        />
+
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <NumberField
+            label="Height"
+            unit="cm"
+            value={heightRaw}
+            onChange={setHeightRaw}
+            placeholder="170"
+            step="1"
+            limits={LIMITS.height}
+            hint={height.hint}
+            error={heightCm.state === "invalid" ? rangeError("a height", "cm", LIMITS.height) : ""}
           />
-          <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-muted">kg</span>
+          <NumberField
+            label="Age"
+            unit="years"
+            value={ageRaw}
+            onChange={setAgeRaw}
+            placeholder="30"
+            step="1"
+            limits={LIMITS.age}
+            hint={age.hint}
+            error={years.state === "invalid" ? rangeError("an age", "years", LIMITS.age) : ""}
+          />
         </div>
-        <p id={hintId} className={`mt-2 text-sm ${hasWeight && !valid ? "text-red-400" : "text-muted"}`}>
-          {hasWeight && !valid ? `Enter a weight between ${MIN_KG} and ${MAX_KG} kg.` : weightHint}
-        </p>
 
         <fieldset className="mt-6">
           <legend className="text-sm font-medium">Your goal</legend>
@@ -107,16 +214,22 @@ export function ProteinCalculator({ goals, examples, weightHint }: Props) {
 
       {/* Result */}
       <div className="rounded-3xl border border-accent/60 bg-accent/[0.06] p-6 sm:p-8" aria-live="polite">
-        {valid ? (
+        {ready ? (
           <>
             <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">Your daily target</p>
             <p className="mt-2 font-display text-5xl font-bold sm:text-6xl">
               {low === high ? low : `${low}–${high}`} g
             </p>
             <p className="mt-2 text-muted">
-              protein a day ({goal.min}–{goal.max} g per kg). That&apos;s about{" "}
-              <span className="font-semibold text-white">{perMeal} g per meal</span> over {meals} meals.
+              protein a day ({perKgMin}–{perKgMax} g per kg{raisedForAge ? `, raised for age ${age.olderFrom}+` : ""}).
+              That&apos;s about <span className="font-semibold text-white">{perMeal} g per meal</span> over {meals} meals.
             </p>
+            {adjusted ? (
+              <p className="mt-3 rounded-xl border border-line bg-ink/60 px-4 py-3 text-sm text-muted">
+                Based on <span className="font-semibold text-white">{basisKg} kg</span>, a healthy weight for your height,
+                not your current {weight.value} kg. Protein needs follow muscle, not body fat.
+              </p>
+            ) : null}
 
             <h3 className="mt-8 text-sm font-semibold tracking-wider text-muted uppercase">
               One meal&apos;s worth ({perMeal} g protein) is about
@@ -149,7 +262,13 @@ export function ProteinCalculator({ goals, examples, weightHint }: Props) {
           <div className="flex h-full min-h-48 flex-col justify-center">
             <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">Your daily target</p>
             <p className="mt-2 font-display text-5xl font-bold text-muted/50 sm:text-6xl">— g</p>
-            <p className="mt-2 text-muted">Enter your weight to see your protein target.</p>
+            <p className="mt-2 text-muted">
+              {underAge
+                ? age.underAgeMessage
+                : weight.state === "ok"
+                  ? "Check the fields marked in red."
+                  : "Enter your weight to see your protein target."}
+            </p>
           </div>
         )}
       </div>

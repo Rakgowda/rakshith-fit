@@ -38,7 +38,8 @@ export default function MacrosPage() {
             <ProteinCalculator
               goals={proteinCalculator.goals}
               examples={examples}
-              weightHint={proteinCalculator.weightHint}
+              height={proteinCalculator.height}
+              age={proteinCalculator.age}
             />
             <p className="mt-4 text-sm text-muted">{proteinCalculator.note}</p>
           </Container>

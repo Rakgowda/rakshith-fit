@@ -262,7 +262,7 @@ export type ProteinGoal = {
 export const proteinCalculator = {
   eyebrow: "Protein calculator",
   title: "How much protein do you need?",
-  intro: "Enter your weight and goal to get a daily target, split across your meals, with what one meal's worth looks like in real food.",
+  intro: "Enter your weight and goal (and your height and age, if you like) to get a daily target, split across your meals, with what one meal's worth looks like in real food.",
   goals: [
     { label: "Lose fat and keep muscle", min: 1.8, max: 2.2 },
     { label: "Build muscle", min: 1.6, max: 2.2 },
@@ -279,7 +279,27 @@ export const proteinCalculator = {
     { name: "Greek yogurt", state: "plain, non-fat" },
     { name: "Moong dal", state: "cooked" },
   ],
-  weightHint: "If you have a lot of weight to lose, enter your goal weight instead.",
+  // Optional height: above `adjustAboveBmi`, the target is based on the
+  // weight at `referenceBmi` for that height, because protein needs follow
+  // muscle, not body fat. These are WHO's lower cut-offs for Asian adults
+  // (overweight from BMI 23, obese from 27.5).
+  height: {
+    adjustAboveBmi: 27.5,
+    referenceBmi: 23,
+    hint: "Optional. If you have a lot of weight to lose, the target uses a healthy weight for your height.",
+  },
+  // Optional age: from `olderFrom`, every goal gets at least `olderMin` to
+  // `olderMax` g/kg (ESPEN's advice for older adults). Under `adultFrom`
+  // the calculator shows `underAgeMessage` instead of a number.
+  age: {
+    adultFrom: 18,
+    olderFrom: 65,
+    olderMin: 1,
+    olderMax: 1.2,
+    hint: "Optional. People 65 and over need a little more.",
+    underAgeMessage:
+      "This calculator is for adults. Teenagers' protein needs depend on growth, so ask a doctor or sports dietitian for a target.",
+  },
   note: "A general guide, not medical advice. If you have kidney disease or another medical condition, check with your doctor before eating more protein.",
 };
 
