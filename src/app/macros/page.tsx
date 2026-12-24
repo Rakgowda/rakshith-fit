@@ -4,8 +4,10 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { MacroTable } from "@/components/MacroTable";
 import { ProteinCalculator, type ProteinExample } from "@/components/ProteinCalculator";
+import { BmrCalculator } from "@/components/BmrCalculator";
+import { BodyStatsProvider } from "@/components/calculator-kit";
 import { ArrowIcon, Container, SectionHeading, buttonStyles } from "@/components/ui";
-import { foods, macrosPage, proteinCalculator } from "@/content/site";
+import { bmrCalculator, foods, macrosPage, proteinCalculator } from "@/content/site";
 
 // Look up the calculator's example foods in the table, so their numbers
 // always match. A typo in site.ts fails the build instead of showing nothing.
@@ -19,7 +21,11 @@ export const metadata: Metadata = {
   title: macrosPage.metaTitle,
   description: macrosPage.metaDescription,
   alternates: { canonical: "/macros" },
-  openGraph: { title: macrosPage.metaTitle, description: macrosPage.metaDescription, url: "/macros" },
+  openGraph: {
+    title: macrosPage.metaTitle,
+    description: macrosPage.metaDescription,
+    url: "/macros",
+  },
 };
 
 export default function MacrosPage() {
@@ -27,31 +33,60 @@ export default function MacrosPage() {
     <>
       <Navbar />
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-        <section className="py-16 sm:py-24">
-          <Container>
-            <SectionHeading
-              as="h1"
-              eyebrow={proteinCalculator.eyebrow}
-              title={proteinCalculator.title}
-              intro={proteinCalculator.intro}
-            />
-            <ProteinCalculator
-              goals={proteinCalculator.goals}
-              examples={examples}
-              height={proteinCalculator.height}
-              age={proteinCalculator.age}
-            />
-            <p className="mt-4 text-sm text-muted">{proteinCalculator.note}</p>
-          </Container>
-        </section>
+        {/* Weight, height and age are shared between the two calculators. */}
+        <BodyStatsProvider>
+          <section id="protein" className="py-16 sm:py-24">
+            <Container>
+              <nav aria-label="On this page" className="mb-10 flex flex-wrap gap-2 text-sm">
+                {[
+                  { href: "#protein", label: "Protein calculator" },
+                  { href: "#bmr", label: "BMR & calories" },
+                  { href: "#table", label: "Food macros" },
+                ].map((l) => (
+                  <a
+                    key={l.href}
+                    href={l.href}
+                    className="rounded-full border border-line px-4 py-1.5 text-muted transition hover:border-fg hover:text-fg"
+                  >
+                    {l.label}
+                  </a>
+                ))}
+              </nav>
+              <SectionHeading
+                as="h1"
+                eyebrow={proteinCalculator.eyebrow}
+                title={proteinCalculator.title}
+                intro={proteinCalculator.intro}
+              />
+              <ProteinCalculator
+                goals={proteinCalculator.goals}
+                examples={examples}
+                height={proteinCalculator.height}
+                age={proteinCalculator.age}
+              />
+              <p className="mt-4 text-sm text-muted">{proteinCalculator.note}</p>
+            </Container>
+          </section>
 
-        <section id="table" className="border-t border-line/60 bg-subtle py-16 sm:py-24">
+          <section id="bmr" className="border-t border-line/60 bg-subtle py-16 sm:py-24">
+            <Container>
+              <SectionHeading eyebrow={bmrCalculator.eyebrow} title={bmrCalculator.title} intro={bmrCalculator.intro} />
+              <BmrCalculator activityLevels={bmrCalculator.activityLevels} goals={bmrCalculator.goals} />
+              <p className="mt-4 text-sm text-muted">{bmrCalculator.note}</p>
+            </Container>
+          </section>
+        </BodyStatsProvider>
+
+        <section id="table" className="border-t border-line/60 py-16 sm:py-24">
           <Container>
             <SectionHeading eyebrow={macrosPage.eyebrow} title={macrosPage.title} intro={macrosPage.intro} />
             <MacroTable foods={foods} />
             <p className="mt-4 text-sm text-muted">{macrosPage.note}</p>
 
-            <div data-reveal className="mt-16 flex flex-col gap-6 rounded-3xl border border-line bg-surface p-8 sm:flex-row sm:items-center sm:justify-between">
+            <div
+              data-reveal
+              className="mt-16 flex flex-col gap-6 rounded-3xl border border-line bg-surface p-8 sm:flex-row sm:items-center sm:justify-between"
+            >
               <div>
                 <h2 className="font-display text-2xl font-semibold uppercase">{macrosPage.cta.title}</h2>
                 <p className="mt-2 max-w-xl text-muted">{macrosPage.cta.body}</p>

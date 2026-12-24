@@ -1,6 +1,16 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useState } from "react";
+import {
+  LIMITS,
+  NumberField,
+  chip,
+  chipState,
+  rangeError,
+  readField,
+  useBodyStats,
+  useCountUp,
+} from "./calculator-kit";
 import type { Food, ProteinGoal } from "@/content/site";
 
 export type ProteinExample = Food & {
@@ -21,109 +31,9 @@ type Props = {
   };
 };
 
-const LIMITS = {
-  weight: { min: 30, max: 250 },
-  height: { min: 120, max: 230 },
-  age: { min: 10, max: 110 },
-};
 const MEAL_OPTIONS = [3, 4, 5];
 
 const roundTo = (n: number, step: number) => Math.round(n / step) * step;
-
-/**
- * Counts smoothly from the last value shown to `target` when it changes,
- * or jumps straight there for people who prefer reduced motion.
- */
-function useCountUp(target: number, duration = 450) {
-  const [shown, setShown] = useState(target);
-  const from = useRef(target);
-  useEffect(() => {
-    const start = from.current;
-    if (start === target) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      from.current = target;
-      setShown(target);
-      return;
-    }
-    let frame = 0;
-    const t0 = performance.now();
-    const step = (now: number) => {
-      const p = Math.min(1, (now - t0) / duration);
-      const eased = 1 - Math.pow(1 - p, 3);
-      const value = Math.round(start + (target - start) * eased);
-      from.current = value;
-      setShown(value);
-      if (p < 1) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [target, duration]);
-  return shown;
-}
-
-/** Reads a number field: empty, a valid number in range, or out of range. */
-function readField(raw: string, { min, max }: { min: number; max: number }) {
-  if (raw.trim() === "") return { state: "empty" as const, value: 0 };
-  const value = Number(raw.replace(",", "."));
-  if (!Number.isFinite(value) || value < min || value > max) return { state: "invalid" as const, value: 0 };
-  return { state: "ok" as const, value };
-}
-
-function NumberField({
-  label,
-  unit,
-  value,
-  onChange,
-  placeholder,
-  hint,
-  error,
-  limits,
-  step,
-}: {
-  label: string;
-  unit: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder: string;
-  hint: string;
-  error: string;
-  limits: { min: number; max: number };
-  step: string;
-}) {
-  const id = useId();
-  const hintId = useId();
-  return (
-    <div>
-      <label htmlFor={id} className="block text-sm font-medium">
-        {label}
-      </label>
-      <div className="relative mt-2">
-        <input
-          id={id}
-          type="number"
-          inputMode="decimal"
-          min={limits.min}
-          max={limits.max}
-          step={step}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          aria-describedby={error || hint ? hintId : undefined}
-          aria-invalid={error ? true : undefined}
-          className={`block h-12 w-full rounded-xl border bg-canvas px-4 pr-16 text-base text-fg placeholder:text-muted/60 focus:outline-none ${
-            error ? "border-red-600 focus:border-red-600" : "border-line focus:border-fg"
-          }`}
-        />
-        <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-muted">{unit}</span>
-      </div>
-      {error || hint ? (
-        <p id={hintId} className={`mt-2 text-sm ${error ? "text-red-600" : "text-muted"}`}>
-          {error || hint}
-        </p>
-      ) : null}
-    </div>
-  );
-}
 
 /**
  * Daily protein target from body weight and goal, split into meals.
@@ -131,9 +41,14 @@ function NumberField({
  * age (optional) raises the minimum for older adults and turns away under-18s.
  */
 export function ProteinCalculator({ goals, examples, height, age }: Props) {
-  const [weightRaw, setWeightRaw] = useState("");
-  const [heightRaw, setHeightRaw] = useState("");
-  const [ageRaw, setAgeRaw] = useState("");
+  const {
+    weight: weightRaw,
+    height: heightRaw,
+    age: ageRaw,
+    setWeight: setWeightRaw,
+    setHeight: setHeightRaw,
+    setAge: setAgeRaw,
+  } = useBodyStats();
   const [goalIndex, setGoalIndex] = useState(0);
   const [meals, setMeals] = useState(4);
 
@@ -163,11 +78,6 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
   const lowShown = useCountUp(low);
   const highShown = useCountUp(high);
 
-  const chip = "rounded-full border px-4 py-2 text-sm transition";
-  const chipState = (on: boolean) =>
-    on ? "border-fg bg-fg font-semibold text-canvas" : "border-line text-muted hover:border-fg hover:text-fg";
-  const rangeError = (name: string, unit: string, { min, max }: { min: number; max: number }) =>
-    `Enter ${name} between ${min} and ${max} ${unit}.`;
 
   return (
     <div data-reveal className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">

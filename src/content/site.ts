@@ -26,7 +26,8 @@ export const site = {
 };
 
 // Menu links. "/#about" means the About section of the home page, so the
-// links work from every page. "/macros" is its own page.
+// links work from every page. "/macros" is its own page (the nutrition
+// tools: protein and BMR calculators and the food macros table).
 /** "@rakshith.fit" from the Instagram address, or "" if there isn't one. */
 export const instagramHandle = site.contact.instagram
   ? `@${new URL(site.contact.instagram).pathname.split("/").filter(Boolean)[0] ?? ""}`
@@ -38,7 +39,7 @@ export const nav = [
   { label: "Programs", href: "/#programs" },
   { label: "Results", href: "/#results" },
   { label: "FAQ", href: "/#faq" },
-  { label: "Food macros", href: "/macros" },
+  { label: "Nutrition", href: "/macros" },
 ];
 
 export const hero = {
@@ -303,11 +304,36 @@ export const proteinCalculator = {
   note: "A general guide, not medical advice. If you have kidney disease or another medical condition, check with your doctor before eating more protein.",
 };
 
+// The BMR and daily calories calculator on the /macros page. BMR uses the
+// Mifflin-St Jeor formula; maintenance calories multiply it by the chosen
+// activity level (the standard multipliers).
+export const bmrCalculator = {
+  eyebrow: "BMR calculator",
+  title: "How many calories do you burn?",
+  intro:
+    "Your BMR is the energy your body uses at complete rest. Add your activity level to see the calories that keep your weight steady, and rough targets for losing fat or building muscle.",
+  activityLevels: [
+    { label: "Mostly sitting", description: "Desk job, little or no exercise", factor: 1.2 },
+    { label: "Lightly active", description: "Exercise 1 to 3 days a week", factor: 1.375 },
+    { label: "Moderately active", description: "Exercise 3 to 5 days a week", factor: 1.55 },
+    { label: "Very active", description: "Hard exercise 6 to 7 days a week", factor: 1.725 },
+    { label: "Extra active", description: "Physical job plus training", factor: 1.9 },
+  ],
+  // Calorie targets shown under maintenance, as a change from maintenance.
+  // A fat-loss target is never set below BMR.
+  goals: [
+    { label: "Lose fat", change: -0.2 },
+    { label: "Maintain", change: 0 },
+    { label: "Build muscle", change: 0.1 },
+  ],
+  note: "These are estimates, usually within about 10% for most people. Eat at your target for 2 to 3 weeks, watch your weight, and adjust by 100 to 200 kcal if it isn't moving the way you want.",
+};
+
 // The /macros page.
 export const macrosPage = {
-  metaTitle: "Protein calculator and food macros per 100 g",
+  metaTitle: "Protein and BMR calculators, food macros per 100 g",
   metaDescription:
-    "Work out your daily protein target, then look up calories, protein, carbs and fat per 100 g for 70+ everyday foods: dals, paneer, rice, atta, poha, chicken, eggs and more.",
+    "Work out your daily protein target, your BMR and daily calories, then look up calories, protein, carbs and fat per 100 g for 70+ everyday foods: dals, paneer, rice, atta, poha, chicken, eggs and more.",
   eyebrow: "Food macros",
   title: "Protein, carbs and fat per 100 g",
   intro:
