@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Oswald } from "next/font/google";
 import { programs, site } from "@/content/site";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { ServiceWorker } from "@/components/InstallApp";
 import { ogImage } from "./og";
 import "./globals.css";
 
@@ -24,6 +26,8 @@ export const metadata: Metadata = {
     images: [{ url: ogImage.path, ...ogImage.size, alt: ogImage.alt, type: "image/png" }],
   },
   twitter: { card: "summary_large_image", images: [ogImage.path] },
+  icons: { apple: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/apple-touch-icon.png` },
+  appleWebApp: { capable: true, title: site.brand, statusBarStyle: "default" },
 };
 
 // Structured data so search engines can show the business, its prices and
@@ -51,8 +55,12 @@ const jsonLd = {
   knowsAbout: ["Strength training", "Fat loss", "Posture", "Online personal training"],
 };
 
+// Browser bar colour on phones: the page background, light or dark.
 export const viewport: Viewport = {
-  themeColor: "#fafaf7",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafaf7" },
+    { media: "(prefers-color-scheme: dark)", color: "#111312" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -66,11 +74,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Turns on the scroll animations (see globals.css). Runs before the
             page is drawn so nothing flashes. If the app's JavaScript hasn't
-            started within 3 seconds, it turns them off so nothing stays hidden. */}
+            started within 3 seconds, it turns them off so nothing stays hidden.
+            It also keeps the browser's "can be installed" event for the
+            footer's Install button (InstallApp.tsx), which can load later. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var d=document.documentElement;d.classList.add('reveal-ready');setTimeout(function(){if(!window.__revealStarted)d.classList.remove('reveal-ready')},3000)}",
+              "addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__installPrompt=e});if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var d=document.documentElement;d.classList.add('reveal-ready');setTimeout(function(){if(!window.__revealStarted)d.classList.remove('reveal-ready')},3000)}",
           }}
         />
       </head>
@@ -87,6 +97,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         {children}
         <RevealOnScroll />
+        <ServiceWorker />
+        <WhatsAppButton whatsapp={site.contact.whatsapp} message={site.contact.whatsappMessage} />
       </body>
     </html>
   );

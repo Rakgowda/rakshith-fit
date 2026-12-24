@@ -1,16 +1,41 @@
 @import "tailwindcss";
 
-/* Brand colors: change these to restyle the whole site. The share picture
-   (src/app/og.png/route.tsx) and the browser bar colour (themeColor in
-   src/app/layout.tsx) use the same values, so update those too. */
+/* Brand colors: change these to restyle the whole site. The second set is
+   used when the visitor's phone or computer is in dark mode. The share
+   picture (src/app/og.png/route.tsx), the app icon (src/app/app-icon.tsx)
+   and the browser bar colours (themeColor in src/app/layout.tsx) use the
+   same values, so update those too. */
+:root {
+  color-scheme: light dark;
+  --canvas: #fafaf7; /* page background */
+  --surface: #ffffff; /* cards and inputs */
+  --subtle: #f2f1ec; /* alternating section backgrounds */
+  --line: #e4e2db; /* borders */
+  --fg: #161616; /* text and main buttons */
+  --muted: #66655f; /* secondary text */
+  --accent: #1d6b4f; /* small highlights: labels, ticks, links */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #111312;
+    --surface: #1a1d1b;
+    --subtle: #161917;
+    --line: #2c312e;
+    --fg: #ecebe6;
+    --muted: #a3a199;
+    --accent: #5fc39a;
+  }
+}
+
 @theme inline {
-  --color-canvas: #fafaf7; /* page background */
-  --color-surface: #ffffff; /* cards and inputs */
-  --color-subtle: #f2f1ec; /* alternating section backgrounds */
-  --color-line: #e4e2db; /* borders */
-  --color-fg: #161616; /* text and main buttons */
-  --color-muted: #66655f; /* secondary text */
-  --color-accent: #1d6b4f; /* small highlights: labels, ticks, links */
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
   --font-sans: var(--font-body);
   --font-display: var(--font-heading);
 }

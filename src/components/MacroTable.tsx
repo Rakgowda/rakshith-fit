@@ -1,15 +1,24 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Food } from "@/content/site";
+import { addToPlan, foodId, planTotals, removeFromPlan, useCalc } from "./calc-store";
+import { CheckIcon, PlusIcon } from "./ui";
 
 const ALL = "All";
 
 // Up to one decimal place, without a trailing ".0".
 const fmt = (n: number) => String(Math.round(n * 10) / 10);
 
-/** Searchable, filterable table of foods. Renders the full list without JavaScript. */
-export function MacroTable({ foods }: { foods: Food[] }) {
+/**
+ * Searchable, filterable table of foods. Renders the full list without
+ * JavaScript. The + on each row adds the food to the meal builder.
+ */
+export function MacroTable({ foods, defaultGrams }: { foods: Food[]; defaultGrams: number }) {
+  const { plan } = useCalc();
+  const inPlan = new Set(plan.map((i) => i.food));
+  const [added, setAdded] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(ALL);
   const searchId = useId();
@@ -18,12 +27,18 @@ export function MacroTable({ foods }: { foods: Food[] }) {
 
   const q = query.trim().toLowerCase();
   const shown = foods.filter(
-    (f) =>
-      (category === ALL || f.category === category) &&
-      (!q || `${f.name} ${f.state}`.toLowerCase().includes(q)),
+    (f) => (category === ALL || f.category === category) && (!q || `${f.name} ${f.state}`.toLowerCase().includes(q)),
   );
 
   const chip = "rounded-full border px-4 py-1.5 text-sm transition";
+
+  // The "Added" message hides itself after a few seconds.
+  useEffect(() => {
+    if (!added) return;
+    const t = setTimeout(() => setAdded(null), 3500);
+    return () => clearTimeout(t);
+  }, [added]);
+  const totals = planTotals(plan);
 
   return (
     <div data-reveal className="mt-12">
@@ -61,21 +76,24 @@ export function MacroTable({ foods }: { foods: Food[] }) {
       <div className="mt-6 overflow-x-auto rounded-3xl border border-line bg-surface">
         <table className="w-full text-left text-[13px] sm:text-base">
           <caption className="sr-only">Calories and macros per 100 grams</caption>
-          <thead className="bg-subtle text-[11px] text-muted uppercase sm:text-xs sm:tracking-wider">
+          <thead className="bg-subtle text-[10px] text-muted uppercase min-[360px]:text-[11px] sm:text-xs sm:tracking-wider">
             <tr>
-              <th scope="col" className="py-3 pr-1 pl-3 font-semibold sm:px-6">
+              <th scope="col" className="w-0 py-3 pl-1.5 sm:pl-4">
+                <span className="sr-only">Add to meal builder</span>
+              </th>
+              <th scope="col" className="py-3 pr-0.5 pl-1 font-semibold sm:pr-6 sm:pl-2">
                 Food
               </th>
-              <th scope="col" className="px-1 py-3 text-right font-semibold sm:px-4">
+              <th scope="col" className="px-0.5 py-3 text-right min-[360px]:px-1 font-semibold sm:px-4">
                 kcal
               </th>
-              <th scope="col" className="px-1 py-3 text-right font-semibold text-accent sm:px-4">
+              <th scope="col" className="px-0.5 py-3 text-right min-[360px]:px-1 font-semibold text-accent sm:px-4">
                 Protein
               </th>
-              <th scope="col" className="px-1 py-3 text-right font-semibold sm:px-4">
+              <th scope="col" className="px-0.5 py-3 text-right min-[360px]:px-1 font-semibold sm:px-4">
                 Carbs
               </th>
-              <th scope="col" className="py-3 pr-3 pl-1 text-right font-semibold sm:pr-6 sm:pl-4">
+              <th scope="col" className="py-3 pr-2 pl-0.5 text-right min-[360px]:pr-3 min-[360px]:pl-1 font-semibold sm:pr-6 sm:pl-4">
                 Fat
               </th>
             </tr>
@@ -83,14 +101,54 @@ export function MacroTable({ foods }: { foods: Food[] }) {
           <tbody className="divide-y divide-line">
             {shown.map((f) => (
               <tr key={`${f.name}|${f.state}`} className="hover:bg-subtle">
-                <th scope="row" className="py-3 pr-1 pl-3 font-medium sm:px-6">
+                <td className="py-2 pl-1.5 sm:pl-4">
+                  {(() => {
+                    const id = foodId(f);
+                    const on = inPlan.has(id);
+                    const name = f.state ? `${f.name} (${f.state})` : f.name;
+                    return (
+                      <button
+                        type="button"
+                        aria-pressed={on}
+                        aria-label={on ? `Remove ${name} from meal builder` : `Add ${name} to meal builder`}
+                        title={on ? "In your meal builder" : "Add to meal builder"}
+                        onClick={() => {
+                          if (on) {
+                            removeFromPlan(id);
+                            setAdded(null);
+                          } else {
+                            addToPlan(id, defaultGrams);
+                            setAdded(name);
+                          }
+                        }}
+                        className={`grid size-7 place-items-center rounded-full border transition sm:size-8 ${
+                          on
+                            ? "border-accent bg-accent text-canvas"
+                            : "border-line text-muted hover:border-fg hover:text-fg"
+                        }`}
+                      >
+                        {on ? <CheckIcon className="size-4" /> : <PlusIcon className="size-4" />}
+                      </button>
+                    );
+                  })()}
+                </td>
+                <th scope="row" className="py-3 pr-0.5 pl-1 font-medium sm:pr-6 sm:pl-2">
                   {f.name}
                   {f.state ? <span className="block text-xs font-normal text-muted">{f.state}</span> : null}
                 </th>
-                <td className="px-1 py-3 text-right text-muted tabular-nums sm:px-4">{fmt(f.kcal)}</td>
-                <td className="px-1 py-3 text-right font-semibold text-accent tabular-nums sm:px-4">{fmt(f.protein)}<span className="hidden sm:inline"> g</span></td>
-                <td className="px-1 py-3 text-right tabular-nums sm:px-4">{fmt(f.carbs)}<span className="hidden sm:inline"> g</span></td>
-                <td className="py-3 pr-3 pl-1 text-right tabular-nums sm:pr-6 sm:pl-4">{fmt(f.fat)}<span className="hidden sm:inline"> g</span></td>
+                <td className="px-0.5 py-3 text-right min-[360px]:px-1 text-muted tabular-nums sm:px-4">{fmt(f.kcal)}</td>
+                <td className="px-0.5 py-3 text-right min-[360px]:px-1 font-semibold text-accent tabular-nums sm:px-4">
+                  {fmt(f.protein)}
+                  <span className="hidden sm:inline"> g</span>
+                </td>
+                <td className="px-0.5 py-3 text-right min-[360px]:px-1 tabular-nums sm:px-4">
+                  {fmt(f.carbs)}
+                  <span className="hidden sm:inline"> g</span>
+                </td>
+                <td className="py-3 pr-2 pl-0.5 text-right min-[360px]:pr-3 min-[360px]:pl-1 tabular-nums sm:pr-6 sm:pl-4">
+                  {fmt(f.fat)}
+                  <span className="hidden sm:inline"> g</span>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -102,6 +160,33 @@ export function MacroTable({ foods }: { foods: Food[] }) {
         ) : null}
       </div>
       <p className="mt-3 text-xs text-muted sm:hidden">Protein, carbs and fat are in grams.</p>
+
+      {/* Confirmation after adding a food, with a way back up to the builder.
+          Rendered into <body>, because the table's reveal animation would
+          otherwise pin this "fixed" bar to the table instead of the screen. */}
+      <p className="sr-only" role="status">
+        {added ? `Added ${added} to the meal builder.` : ""}
+      </p>
+      {added
+        ? createPortal(
+            <div className="fixed inset-x-4 bottom-4 z-40 mr-20 motion-safe:animate-[rise_0.3s_ease-out_both] sm:right-auto sm:left-1/2 sm:mr-0 sm:w-max sm:max-w-[calc(100vw-2rem)] sm:-translate-x-1/2 lg:bottom-6">
+              <div className="flex items-center gap-3 rounded-2xl bg-fg px-4 py-3 text-sm text-canvas shadow-lg sm:rounded-full sm:px-5">
+                <CheckIcon className="size-4 text-canvas" />
+                <span className="min-w-0 flex-1 truncate">
+                  Added {added}. Your day: {Math.round(totals.kcal).toLocaleString("en-IN")} kcal
+                </span>
+                <a
+                  href="#meal"
+                  onClick={() => setAdded(null)}
+                  className="shrink-0 font-semibold underline underline-offset-4"
+                >
+                  View
+                </a>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

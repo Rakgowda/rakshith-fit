@@ -1,6 +1,9 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { resultsShare, site } from "@/content/site";
+import { DEFAULTS, clearCalc, toSearch, useCalc } from "./calc-store";
+import { ChatIcon, LinkIcon, buttonStyles } from "./ui";
 
 // Shared pieces for the calculators on the /macros page.
 
@@ -17,35 +20,63 @@ export const chip = "rounded-full border px-4 py-2 text-sm transition";
 export const chipState = (on: boolean) =>
   on ? "border-fg bg-fg font-semibold text-canvas" : "border-line text-muted hover:border-fg hover:text-fg";
 
+export { useCalc, updateCalc } from "./calc-store";
+
 /**
- * Weight, height and age typed into one calculator fill in the others, so
- * nobody has to enter them twice. Wrap the calculators in <BodyStatsProvider>.
+ * Under each result: send the numbers to the coach on WhatsApp, already
+ * typed out, or share a link that reopens the page with the same numbers.
  */
-type BodyStats = {
-  weight: string;
-  height: string;
-  age: string;
-  setWeight: (v: string) => void;
-  setHeight: (v: string) => void;
-  setAge: (v: string) => void;
-};
-const BodyStatsContext = createContext<BodyStats | null>(null);
+export function ResultActions({ tool, lines, hash }: { tool: string; lines: string[]; hash: string }) {
+  const s = useCalc();
+  const [status, setStatus] = useState<"" | "copied">("");
+  // Results only show after the page has loaded in the browser, so the
+  // address is always available here.
+  const link = typeof window === "undefined" ? "" : `${location.origin}${location.pathname}?${toSearch(s)}#${hash}`;
+  const text = [
+    resultsShare.intro.replace("{tool}", tool),
+    "",
+    ...lines.map((l) => `• ${l}`),
+    "",
+    `${resultsShare.linkLabel}: ${link}`,
+    "",
+    resultsShare.outro,
+  ].join("\n");
+  const whatsappUrl = `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(text)}`;
 
-export function BodyStatsProvider({ children }: { children: ReactNode }) {
-  const [weight, setWeight] = useState("");
-  const [height, setHeight] = useState("");
-  const [age, setAge] = useState("");
+  async function share() {
+    // Phones get the system share sheet (WhatsApp, Instagram, Messages...).
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try {
+        await navigator.share({ title: `My ${tool} results`, url: link });
+        return;
+      } catch (e) {
+        if ((e as Error).name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(link);
+      setStatus("copied");
+      setTimeout(() => setStatus(""), 2500);
+    } catch {
+      window.prompt("Copy this link:", link);
+    }
+  }
+
   return (
-    <BodyStatsContext.Provider value={{ weight, height, age, setWeight, setHeight, setAge }}>
-      {children}
-    </BodyStatsContext.Provider>
+    <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+      <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={buttonStyles.primary}>
+        <ChatIcon />
+        {resultsShare.sendLabel}
+      </a>
+      <button type="button" onClick={share} className={buttonStyles.secondary}>
+        <LinkIcon />
+        {status === "copied" ? resultsShare.copiedLabel : resultsShare.shareLabel}
+      </button>
+      <span className="sr-only" role="status">
+        {status === "copied" ? resultsShare.copiedLabel : ""}
+      </span>
+    </div>
   );
-}
-
-export function useBodyStats() {
-  const stats = useContext(BodyStatsContext);
-  if (!stats) throw new Error("Calculators must be inside <BodyStatsProvider>");
-  return stats;
 }
 
 /**
@@ -126,13 +157,15 @@ export function NumberField({
           aria-describedby={error || hint ? hintId : undefined}
           aria-invalid={error ? true : undefined}
           className={`block h-12 w-full rounded-xl border bg-canvas px-4 pr-16 text-base text-fg placeholder:text-muted/60 focus:outline-none ${
-            error ? "border-red-600 focus:border-red-600" : "border-line focus:border-fg"
+            error
+              ? "border-red-600 focus:border-red-600 dark:border-red-400 dark:focus:border-red-400"
+              : "border-line focus:border-fg"
           }`}
         />
         <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-muted">{unit}</span>
       </div>
       {error || hint ? (
-        <p id={hintId} className={`mt-2 text-sm ${error ? "text-red-600" : "text-muted"}`}>
+        <p id={hintId} className={`mt-2 text-sm ${error ? "text-red-600 dark:text-red-400" : "text-muted"}`}>
           {error || hint}
         </p>
       ) : null}
@@ -140,3 +173,20 @@ export function NumberField({
   );
 }
 
+/** Tells returning visitors their numbers are kept, with a way to clear them. */
+export function SavedNotice() {
+  const s = useCalc();
+  if (s === DEFAULTS) return null;
+  return (
+    <p className="mb-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted" role="status">
+      <span>Your numbers are saved on this device only, so they&apos;re here next time.</span>
+      <button
+        type="button"
+        onClick={clearCalc}
+        className="font-medium text-fg underline underline-offset-4 hover:text-accent"
+      >
+        Clear my numbers
+      </button>
+    </p>
+  );
+}

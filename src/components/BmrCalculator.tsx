@@ -1,18 +1,20 @@
 "use client";
 
-import { useState } from "react";
 import {
   LIMITS,
   NumberField,
+  ResultActions,
   chip,
   chipState,
   rangeError,
   readField,
-  useBodyStats,
+  updateCalc,
+  useCalc,
   useCountUp,
 } from "./calculator-kit";
+import type { CalcState } from "./calc-store";
 
-type Props = {
+export type BmrConfig = {
   activityLevels: { label: string; description: string; factor: number }[];
   goals: { label: string; change: number }[];
 };
@@ -29,20 +31,34 @@ export function mifflinStJeor(sex: Sex, kg: number, cm: number, years: number) {
 }
 
 /** BMR, maintenance calories for an activity level, and goal targets. */
-export function BmrCalculator({ activityLevels, goals }: Props) {
-  const { weight: weightRaw, height: heightRaw, age: ageRaw, setWeight, setHeight, setAge } = useBodyStats();
-  const [sex, setSex] = useState<Sex | null>(null);
-  const [activityIndex, setActivityIndex] = useState(1);
-
-  const weight = readField(weightRaw, LIMITS.weight);
-  const height = readField(heightRaw, LIMITS.height);
-  const age = readField(ageRaw, LIMITS.age);
+export function computeBmr(s: CalcState, { activityLevels, goals }: BmrConfig) {
+  const sex = s.sex || null;
+  const weight = readField(s.weight, LIMITS.weight);
+  const height = readField(s.height, LIMITS.height);
+  const age = readField(s.age, LIMITS.age);
   const underAge = age.state === "ok" && age.value < ADULT_FROM;
   const ready = sex !== null && weight.state === "ok" && height.state === "ok" && age.state === "ok" && !underAge;
 
-  const activity = activityLevels[activityIndex];
+  const activity = activityLevels[s.activity] ?? activityLevels[1];
   const bmr = ready ? round10(mifflinStJeor(sex, weight.value, height.value, age.value)) : 0;
   const maintenance = ready ? round10(bmr * activity.factor) : 0;
+  // A deficit never goes below BMR; `floored` says when that applied.
+  const targets = goals.map((g) => {
+    const raw = round10(maintenance * (1 + g.change));
+    const floored = g.change < 0 && raw < bmr;
+    return { ...g, kcal: floored ? bmr : raw, floored };
+  });
+  return { sex, weight, height, age, underAge, ready, activity, bmr, maintenance, targets };
+}
+
+/** The BMR calculator: inputs on the left, BMR and calorie targets on the right. */
+export function BmrCalculator({ activityLevels, goals }: BmrConfig) {
+  const s = useCalc();
+  const activityIndex = activityLevels[s.activity] ? s.activity : 1;
+  const { sex, weight, height, age, underAge, ready, activity, bmr, maintenance, targets } = computeBmr(s, {
+    activityLevels,
+    goals,
+  });
   const bmrShown = useCountUp(bmr);
   const maintenanceShown = useCountUp(maintenance);
 
@@ -72,7 +88,7 @@ export function BmrCalculator({ activityLevels, goals }: Props) {
                 key={s}
                 type="button"
                 aria-pressed={sex === s}
-                onClick={() => setSex(s)}
+                onClick={() => updateCalc({ sex: s })}
                 className={`${chip} min-w-24 capitalize ${chipState(sex === s)}`}
               >
                 {s}
@@ -86,8 +102,8 @@ export function BmrCalculator({ activityLevels, goals }: Props) {
           <NumberField
             label="Weight"
             unit="kg"
-            value={weightRaw}
-            onChange={setWeight}
+            value={s.weight}
+            onChange={(v) => updateCalc({ weight: v })}
             placeholder="70"
             step="0.5"
             limits={LIMITS.weight}
@@ -97,8 +113,8 @@ export function BmrCalculator({ activityLevels, goals }: Props) {
           <NumberField
             label="Height"
             unit="cm"
-            value={heightRaw}
-            onChange={setHeight}
+            value={s.height}
+            onChange={(v) => updateCalc({ height: v })}
             placeholder="170"
             step="1"
             limits={LIMITS.height}
@@ -108,8 +124,8 @@ export function BmrCalculator({ activityLevels, goals }: Props) {
           <NumberField
             label="Age"
             unit="yrs"
-            value={ageRaw}
-            onChange={setAge}
+            value={s.age}
+            onChange={(v) => updateCalc({ age: v })}
             placeholder="30"
             step="1"
             limits={LIMITS.age}
@@ -117,7 +133,7 @@ export function BmrCalculator({ activityLevels, goals }: Props) {
             error={age.state === "invalid" ? rangeError("an age", "years", LIMITS.age) : ""}
           />
         </div>
-        <p className="mt-2 text-sm text-muted">Shared with the protein calculator above.</p>
+        <p className="mt-2 text-sm text-muted">Shared with the other calculators on this page.</p>
 
         <fieldset className="mt-6">
           <legend className="text-sm font-medium">Activity level</legend>
@@ -127,7 +143,7 @@ export function BmrCalculator({ activityLevels, goals }: Props) {
                 key={a.label}
                 type="button"
                 aria-pressed={activityIndex === i}
-                onClick={() => setActivityIndex(i)}
+                onClick={() => updateCalc({ activity: i })}
                 className={`flex flex-col gap-0.5 rounded-xl border px-4 py-2.5 text-left text-sm transition sm:flex-row sm:items-baseline sm:justify-between sm:gap-3 ${
                   activityIndex === i ? "border-fg bg-fg text-canvas" : "border-line hover:border-fg"
                 }`}
@@ -158,27 +174,32 @@ export function BmrCalculator({ activityLevels, goals }: Props) {
 
             <h3 className="mt-8 text-sm font-semibold tracking-wider text-muted uppercase">Daily calorie targets</h3>
             <ul className="mt-3 divide-y divide-line border-y border-line">
-              {goals.map((g) => {
-                // A deficit never goes below BMR; the row says so when that applies.
-                const raw = round10(maintenance * (1 + g.change));
-                const floored = g.change < 0 && raw < bmr;
-                return (
-                  <li key={g.label} className="flex items-baseline justify-between gap-4 py-2.5">
-                    <span>
-                      {g.label}
-                      {g.change ? (
-                        <span className="ml-2 text-sm text-muted">
-                          {floored
-                            ? "kept at your BMR"
-                            : `${g.change > 0 ? "+" : "−"}${Math.abs(Math.round(g.change * 100))}%`}
-                        </span>
-                      ) : null}
-                    </span>
-                    <span className="shrink-0 font-semibold whitespace-nowrap tabular-nums">{kcal(floored ? bmr : raw)} kcal</span>
-                  </li>
-                );
-              })}
+              {targets.map((g) => (
+                <li key={g.label} className="flex items-baseline justify-between gap-4 py-2.5">
+                  <span>
+                    {g.label}
+                    {g.change ? (
+                      <span className="ml-2 text-sm text-muted">
+                        {g.floored
+                          ? "kept at your BMR"
+                          : `${g.change > 0 ? "+" : "−"}${Math.abs(Math.round(g.change * 100))}%`}
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="shrink-0 font-semibold whitespace-nowrap tabular-nums">{kcal(g.kcal)} kcal</span>
+                </li>
+              ))}
             </ul>
+            <ResultActions
+              tool="BMR calculator"
+              hash="bmr"
+              lines={[
+                `${sex === "male" ? "Male" : "Female"}, ${weight.value} kg, ${height.value} cm, ${age.value} years, ${activity.label.toLowerCase()}`,
+                `BMR: ${kcal(bmr)} kcal a day`,
+                `Maintenance: ${kcal(maintenance)} kcal a day`,
+                ...targets.filter((t) => t.change).map((t) => `${t.label}: ${kcal(t.kcal)} kcal a day`),
+              ]}
+            />
           </>
         ) : (
           <div className="flex h-full min-h-48 flex-col justify-center">

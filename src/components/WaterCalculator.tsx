@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
 import {
   LIMITS,
   NumberField,
@@ -8,7 +8,9 @@ import {
   chipState,
   rangeError,
   readField,
-  useBodyStats,
+  ResultActions,
+  updateCalc,
+  useCalc,
   useCountUp,
 } from "./calculator-kit";
 
@@ -52,11 +54,11 @@ function Glass({ delayMs }: { delayMs: number }) {
 
 /** Daily water from body weight, exercise and climate, in litres and glasses. */
 export function WaterCalculator({ mlPerKg, exercise, climate, glassMl }: Props) {
-  const { weight: weightRaw, setWeight } = useBodyStats();
-  const [exerciseIndex, setExerciseIndex] = useState(1);
-  const [climateIndex, setClimateIndex] = useState(1);
+  const s = useCalc();
+  const exerciseIndex = exercise.options[s.exercise] ? s.exercise : 1;
+  const climateIndex = climate[s.weather] ? s.weather : 1;
 
-  const weight = readField(weightRaw, LIMITS.weight);
+  const weight = readField(s.weight, LIMITS.weight);
   const ready = weight.state === "ok";
 
   const exerciseMl = (exercise.options[exerciseIndex].minutes / 30) * exercise.mlPer30Min;
@@ -78,8 +80,8 @@ export function WaterCalculator({ mlPerKg, exercise, climate, glassMl }: Props) 
         <NumberField
           label="Your weight"
           unit="kg"
-          value={weightRaw}
-          onChange={setWeight}
+          value={s.weight}
+          onChange={(v) => updateCalc({ weight: v })}
           placeholder="70"
           step="0.5"
           limits={LIMITS.weight}
@@ -95,7 +97,7 @@ export function WaterCalculator({ mlPerKg, exercise, climate, glassMl }: Props) 
                 key={o.label}
                 type="button"
                 aria-pressed={exerciseIndex === i}
-                onClick={() => setExerciseIndex(i)}
+                onClick={() => updateCalc({ exercise: i })}
                 className={`${chip} ${chipState(exerciseIndex === i)}`}
               >
                 {o.label}
@@ -112,7 +114,7 @@ export function WaterCalculator({ mlPerKg, exercise, climate, glassMl }: Props) 
                 key={c.label}
                 type="button"
                 aria-pressed={climateIndex === i}
-                onClick={() => setClimateIndex(i)}
+                onClick={() => updateCalc({ weather: i })}
                 className={`${chip} ${chipState(climateIndex === i)}`}
               >
                 {c.label}
@@ -175,6 +177,14 @@ export function WaterCalculator({ mlPerKg, exercise, climate, glassMl }: Props) 
             <p className="mt-3 text-sm text-muted">
               Drink more during and after exercise, and spread the rest through the day.
             </p>
+            <ResultActions
+              tool="water calculator"
+              hash="water"
+              lines={[
+                `${weight.value} kg, exercise ${exercise.options[exerciseIndex].label.toLowerCase()}, ${climate[climateIndex].label.toLowerCase()} weather`,
+                `Water: ${low === high ? litres(low) : `${litres(low)}–${litres(high)}`} L a day, about ${glasses} glasses`,
+              ]}
+            />
           </>
         ) : (
           <div className="flex h-full min-h-48 flex-col justify-center">

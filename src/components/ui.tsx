@@ -79,3 +79,50 @@ export function CheckIcon({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+
+const strokeIcon = (className: string) => ({
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+  className: `size-5 shrink-0 ${className}`,
+});
+
+/** Speech bubble, for WhatsApp chat links. */
+export function ChatIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg {...strokeIcon(className)}>
+      <path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5Z" />
+      <path d="M9 10h6M9 13.5h4" />
+    </svg>
+  );
+}
+
+/** Chain link, for "share link" buttons. */
+export function LinkIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg {...strokeIcon(className)}>
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+      <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+    </svg>
+  );
+}
+
+export function PlusIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg {...strokeIcon(className)}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+export function CloseIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg {...strokeIcon(className)}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { menu, site } from "@/content/site";
 import { Container } from "./ui";
 import { Logo } from "./Logo";
+import { InstallAppButton } from "./InstallApp";
 
 export function Footer() {
   const socials = [
@@ -18,6 +19,7 @@ export function Footer() {
             <Logo />
           </p>
           <p className="mt-3 text-sm text-muted">{site.tagline}</p>
+          <InstallAppButton />
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
           {menu.map((item) => (

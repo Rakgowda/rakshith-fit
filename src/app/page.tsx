@@ -3,6 +3,7 @@ import { Hero } from "@/components/Hero";
 import { About } from "@/components/About";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Programs } from "@/components/Programs";
+import { QuizSection } from "@/components/QuizSection";
 import { Testimonials } from "@/components/Testimonials";
 import { Faq } from "@/components/Faq";
 import { Contact } from "@/components/Contact";
@@ -18,6 +19,7 @@ export default function Home() {
         <About />
         <HowItWorks />
         <Programs />
+        <QuizSection />
         {testimonials.length > 0 ? <Testimonials /> : null}
         <Faq />
         <Contact />

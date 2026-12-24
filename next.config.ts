@@ -10,6 +10,9 @@ const isStaticExport = process.env.STATIC_EXPORT === "1";
 const basePath = process.env.BASE_PATH ?? "";
 
 const nextConfig: NextConfig = {
+  // Lets the app manifest, icons and offline support find their files when
+  // the site lives in a sub-folder.
+  env: { NEXT_PUBLIC_BASE_PATH: isStaticExport ? basePath : "" },
   ...(isStaticExport
     ? {
         output: "export",

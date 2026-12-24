@@ -1,5 +1,5 @@
 import { programs } from "@/content/site";
-import { Container, SectionHeading, CheckIcon, buttonStyles, revealDelay } from "./ui";
+import { ArrowIcon, Container, SectionHeading, CheckIcon, buttonStyles, revealDelay } from "./ui";
 
 export function Programs() {
   return (
@@ -46,6 +46,12 @@ export function Programs() {
             </article>
           ))}
         </div>
+        <p data-reveal className="mt-10 text-center text-muted">
+          Not sure which one fits?{" "}
+          <a href="#quiz" className="group font-semibold text-fg underline-offset-4 hover:text-accent hover:underline">
+            Find your plan in 30 seconds <ArrowIcon />
+          </a>
+        </p>
       </Container>
     </section>
   );

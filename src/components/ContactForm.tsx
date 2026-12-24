@@ -153,11 +153,11 @@ export function ContactForm({ whatsapp, goals, plans }: Props) {
             onBlur={() => setPhoneTouched(true)}
             aria-invalid={currentPhoneError ? true : undefined}
             aria-describedby={currentPhoneError ? phoneErrorId : undefined}
-            className={`${field} ${currentPhoneError ? "border-red-600 focus:border-red-600" : ""}`}
+            className={`${field} ${currentPhoneError ? "border-red-600 focus:border-red-600 dark:border-red-400 dark:focus:border-red-400" : ""}`}
             placeholder="98765 43210"
           />
           {currentPhoneError && (
-            <span id={phoneErrorId} className="mt-2 block text-sm font-normal text-red-600">
+            <span id={phoneErrorId} className="mt-2 block text-sm font-normal text-red-600 dark:text-red-400">
               {currentPhoneError}
             </span>
           )}

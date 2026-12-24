@@ -17,6 +17,8 @@ export const site = {
   contact: {
     // WhatsApp number with country code, digits only
     whatsapp: "918088557548",
+    // Typed in for visitors who tap the WhatsApp button in the corner.
+    whatsappMessage: "Hi Coach Rakshith! I found your website and I'd like to know more about online coaching.",
     email: "kvrakshithgowdakv@gmail.com",
     // Social profiles, or leave "" to hide one. Paste the plain profile
     // address, without the "?utm_source=..." part Instagram adds when sharing.
@@ -134,6 +136,68 @@ export const programs: Program[] = [
     ],
   },
 ];
+
+// The "find your plan" quiz under Programs. Each answer gives points to
+// plans (by their exact name above); the plan with the most points is
+// suggested. A budget answer rules out plans that cost more than `maxBudget`
+// rupees a month. Ties go to the "Most popular" plan.
+export type QuizOption = { label: string; points?: Record<string, number>; maxBudget?: number };
+const quizQuestions: { question: string; options: QuizOption[] }[] = [
+  {
+    question: "What's your main goal?",
+    options: [
+      { label: "Lose fat" },
+      { label: "Build muscle and strength" },
+      { label: "Fix posture or back pain", points: { "Online Coaching": 1 } },
+      { label: "Get fitter and healthier" },
+    ],
+  },
+  {
+    question: "How much have you trained before?",
+    options: [
+      { label: "I'm new to training", points: { "Online Coaching": 1, "1:1 Live Sessions": 1 } },
+      { label: "On and off", points: { "Online Coaching": 1 } },
+      { label: "I train regularly", points: { "Starter Plan": 1 } },
+    ],
+  },
+  {
+    question: "How much help do you want from me?",
+    options: [
+      { label: "Just a good plan to follow", points: { "Starter Plan": 3 } },
+      { label: "Weekly check-ins and feedback on my form", points: { "Online Coaching": 3 } },
+      { label: "Train live with me on video calls", points: { "1:1 Live Sessions": 3 } },
+    ],
+  },
+  {
+    question: "What keeps you consistent?",
+    options: [
+      { label: "I stick to a plan on my own", points: { "Starter Plan": 2 } },
+      { label: "Someone checking in on me", points: { "Online Coaching": 2 } },
+      { label: "Someone training alongside me", points: { "1:1 Live Sessions": 2 } },
+    ],
+  },
+  {
+    question: "What monthly budget works for you?",
+    options: [
+      { label: "Up to ₹3,000", maxBudget: 3000 },
+      { label: "₹3,000 to ₹6,000", maxBudget: 6000 },
+      { label: "Above ₹6,000" },
+    ],
+  },
+];
+export const programQuiz = {
+  eyebrow: "Not sure which plan?",
+  title: "Find your plan in 30 seconds",
+  intro: "Five quick questions, and I'll suggest the plan that suits you best.",
+  questions: quizQuestions,
+  resultEyebrow: "Your best fit",
+  askLabel: "Ask about this plan",
+  bookLabel: "Book a free consult",
+  restartLabel: "Start again",
+  // {program} becomes the suggested plan's name.
+  whatsappIntro: "Hi Coach Rakshith! I took the plan quiz on your website and it suggested the {program}. My answers:",
+  whatsappOutro: "Can we talk about it?",
+};
 
 export type Testimonial = {
   name: string;
@@ -354,6 +418,28 @@ export const waterCalculator = {
   ],
   glassMl: 250,
   note: "A general guide. Tea, coffee, milk and buttermilk count towards it, and food like dal, fruit and curd adds more. Pale yellow urine means you're drinking enough. If you have kidney, heart or liver problems, ask your doctor how much to drink.",
+};
+
+// The meal builder on the /macros page: add foods from the list and see the
+// day's totals against the targets from the calculators.
+export const mealBuilder = {
+  eyebrow: "Meal builder",
+  title: "Plan a day of eating",
+  intro:
+    "Add what you eat in a day and watch the calories, protein, carbs and fat add up against your targets from the calculators above.",
+  defaultGrams: 100,
+  note: "Weigh food the way it's listed: cooked rice and dal weigh far more than raw. Oil and ghee used in cooking count too, so add them.",
+};
+
+// The buttons under each calculator result. "Send" opens WhatsApp with
+// the results typed out; {tool} becomes the calculator's name.
+export const resultsShare = {
+  intro: "Hi Coach Rakshith! I used the {tool} on your website:",
+  linkLabel: "My numbers",
+  outro: "Can you help me with a plan?",
+  sendLabel: "Send to Coach Rakshith",
+  shareLabel: "Share link",
+  copiedLabel: "Link copied",
 };
 
 // The /macros page.

@@ -1,25 +1,26 @@
 "use client";
 
-import { useState } from "react";
 import {
   LIMITS,
   NumberField,
+  ResultActions,
   chip,
   chipState,
   rangeError,
   readField,
-  useBodyStats,
+  updateCalc,
+  useCalc,
   useCountUp,
 } from "./calculator-kit";
+import type { CalcState } from "./calc-store";
 import type { Food, ProteinGoal } from "@/content/site";
 
 export type ProteinExample = Food & {
   piece?: { singular: string; plural: string; grams: number };
 };
 
-type Props = {
+export type ProteinConfig = {
   goals: ProteinGoal[];
-  examples: ProteinExample[];
   height: { adjustAboveBmi: number; referenceBmi: number; hint: string };
   age: {
     adultFrom: number;
@@ -30,6 +31,7 @@ type Props = {
     underAgeMessage: string;
   };
 };
+type Props = ProteinConfig & { examples: ProteinExample[] };
 
 const MEAL_OPTIONS = [3, 4, 5];
 
@@ -40,21 +42,10 @@ const roundTo = (n: number, step: number) => Math.round(n / step) * step;
  * Height (optional) caps the weight used for people with a lot of body fat;
  * age (optional) raises the minimum for older adults and turns away under-18s.
  */
-export function ProteinCalculator({ goals, examples, height, age }: Props) {
-  const {
-    weight: weightRaw,
-    height: heightRaw,
-    age: ageRaw,
-    setWeight: setWeightRaw,
-    setHeight: setHeightRaw,
-    setAge: setAgeRaw,
-  } = useBodyStats();
-  const [goalIndex, setGoalIndex] = useState(0);
-  const [meals, setMeals] = useState(4);
-
-  const weight = readField(weightRaw, LIMITS.weight);
-  const heightCm = readField(heightRaw, LIMITS.height);
-  const years = readField(ageRaw, LIMITS.age);
+export function computeProtein(s: CalcState, { goals, height, age }: ProteinConfig) {
+  const weight = readField(s.weight, LIMITS.weight);
+  const heightCm = readField(s.height, LIMITS.height);
+  const years = readField(s.age, LIMITS.age);
 
   const underAge = years.state === "ok" && years.value < age.adultFrom;
   const older = years.state === "ok" && years.value >= age.olderFrom;
@@ -67,17 +58,55 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
   const adjusted = bmi > height.adjustAboveBmi;
   const basisKg = adjusted ? Math.round(height.referenceBmi * metres * metres) : weight.value;
 
-  const goal = goals[goalIndex];
+  const goal = goals[s.proteinGoal] ?? goals[0];
   const perKgMin = older ? Math.max(goal.min, age.olderMin) : goal.min;
   const perKgMax = older ? Math.max(goal.max, age.olderMax) : goal.max;
   const raisedForAge = older && (perKgMin !== goal.min || perKgMax !== goal.max);
 
   const low = ready ? Math.round(basisKg * perKgMin) : 0;
   const high = ready ? Math.round(basisKg * perKgMax) : 0;
-  const perMeal = ready ? Math.max(5, roundTo((low + high) / 2 / meals, 5)) : 0;
+  const perMeal = ready ? Math.max(5, roundTo((low + high) / 2 / s.meals, 5)) : 0;
+  return {
+    weight,
+    heightCm,
+    years,
+    underAge,
+    ready,
+    adjusted,
+    basisKg,
+    goal,
+    perKgMin,
+    perKgMax,
+    raisedForAge,
+    low,
+    high,
+    perMeal,
+  };
+}
+
+/** The protein calculator: inputs on the left, target and example foods on the right. */
+export function ProteinCalculator({ goals, examples, height, age }: Props) {
+  const s = useCalc();
+  const goalIndex = goals[s.proteinGoal] ? s.proteinGoal : 0;
+  const meals = s.meals;
+  const {
+    weight,
+    heightCm,
+    years,
+    underAge,
+    ready,
+    adjusted,
+    basisKg,
+    goal,
+    perKgMin,
+    perKgMax,
+    raisedForAge,
+    low,
+    high,
+    perMeal,
+  } = computeProtein(s, { goals, height, age });
   const lowShown = useCountUp(low);
   const highShown = useCountUp(high);
-
 
   return (
     <div data-reveal className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
@@ -86,8 +115,8 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
         <NumberField
           label="Your weight"
           unit="kg"
-          value={weightRaw}
-          onChange={setWeightRaw}
+          value={s.weight}
+          onChange={(v) => updateCalc({ weight: v })}
           placeholder="70"
           step="0.5"
           limits={LIMITS.weight}
@@ -99,8 +128,8 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
           <NumberField
             label="Height"
             unit="cm"
-            value={heightRaw}
-            onChange={setHeightRaw}
+            value={s.height}
+            onChange={(v) => updateCalc({ height: v })}
             placeholder="170"
             step="1"
             limits={LIMITS.height}
@@ -110,8 +139,8 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
           <NumberField
             label="Age"
             unit="years"
-            value={ageRaw}
-            onChange={setAgeRaw}
+            value={s.age}
+            onChange={(v) => updateCalc({ age: v })}
             placeholder="30"
             step="1"
             limits={LIMITS.age}
@@ -128,7 +157,7 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
                 key={g.label}
                 type="button"
                 aria-pressed={goalIndex === i}
-                onClick={() => setGoalIndex(i)}
+                onClick={() => updateCalc({ proteinGoal: i })}
                 className={`${chip} ${chipState(goalIndex === i)}`}
               >
                 {g.label}
@@ -145,7 +174,7 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
                 key={n}
                 type="button"
                 aria-pressed={meals === n}
-                onClick={() => setMeals(n)}
+                onClick={() => updateCalc({ meals: n })}
                 className={`${chip} min-w-12 ${chipState(meals === n)}`}
               >
                 {n}
@@ -184,7 +213,10 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
                 const grams = f.piece ? pieces * f.piece.grams : Math.max(5, roundTo(exact, 5));
                 const kcal = roundTo((grams * f.kcal) / 100, 5);
                 return (
-                  <li key={`${f.name}|${f.state}`} className="flex items-center justify-between gap-4 py-2.5 sm:items-baseline">
+                  <li
+                    key={`${f.name}|${f.state}`}
+                    className="flex items-center justify-between gap-4 py-2.5 sm:items-baseline"
+                  >
                     <span>
                       {f.name}{" "}
                       <span className="block text-sm text-muted sm:inline">{f.state.replace(/\s*\(.*\)$/, "")}</span>
@@ -200,6 +232,21 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
               })}
             </ul>
             <p className="mt-3 text-sm text-muted">Mix and match: half a portion of two foods works just as well.</p>
+            <ResultActions
+              tool="protein calculator"
+              hash="protein"
+              lines={[
+                [
+                  `Weight ${weight.value} kg`,
+                  heightCm.state === "ok" && `height ${heightCm.value} cm`,
+                  years.state === "ok" && `age ${years.value}`,
+                ]
+                  .filter(Boolean)
+                  .join(", "),
+                `Goal: ${goal.label}`,
+                `Protein target: ${low === high ? low : `${low}–${high}`} g a day, about ${perMeal} g per meal over ${meals} meals`,
+              ]}
+            />
           </>
         ) : (
           <div className="flex h-full min-h-48 flex-col justify-center">
