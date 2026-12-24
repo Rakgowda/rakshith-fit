@@ -1,17 +1,22 @@
-import { contactSection, instagramHandle, programs, site } from "@/content/site";
+import { instagramHandle, site } from "@/content/site";
+import { fill, type Content } from "@/content/i18n";
 import { Container, InstagramIcon, SectionHeading } from "./ui";
 import { ContactForm } from "./ContactForm";
 
-export function Contact() {
+export function Contact({ c }: { c: Content }) {
+  const { contactSection, programs } = c;
   return (
     <section id="contact" className="border-t border-line/60 py-20 sm:py-28">
       <Container className="grid gap-12 lg:grid-cols-2">
         <div>
-          <SectionHeading eyebrow="Get started" title={contactSection.title} intro={contactSection.subtitle} />
+          <SectionHeading eyebrow={c.ui.contact.eyebrow} title={contactSection.title} intro={contactSection.subtitle} />
           <div data-reveal className="mt-10 space-y-4 text-muted">
             <p>
-              Prefer email?{" "}
-              <a href={`mailto:${site.contact.email}`} className="text-fg underline decoration-accent underline-offset-4">
+              {c.ui.contact.preferEmail}{" "}
+              <a
+                href={`mailto:${site.contact.email}`}
+                className="text-fg underline decoration-accent underline-offset-4"
+              >
                 {site.contact.email}
               </a>
             </p>
@@ -19,7 +24,7 @@ export function Contact() {
               <p className="flex items-center gap-2">
                 <InstagramIcon className="text-accent" />
                 <span>
-                  Follow along on Instagram:{" "}
+                  {c.ui.contact.instagram}{" "}
                   <a
                     href={site.contact.instagram}
                     target="_blank"
@@ -31,7 +36,7 @@ export function Contact() {
                 </span>
               </p>
             ) : null}
-            <p>Coaching clients across India and abroad, from {site.city}.</p>
+            <p>{fill(c.ui.contact.from, { city: c.text.city })}</p>
           </div>
         </div>
         <ContactForm

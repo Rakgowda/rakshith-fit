@@ -22,6 +22,9 @@ const nextConfig: NextConfig = {
         ...(basePath ? { basePath, assetPrefix: basePath } : {}),
       }
     : {}),
+  // One root layout per language (app/(en) and app/[lang]), so the 404
+  // page brings its own <html>: app/global-not-found.tsx.
+  experimental: { globalNotFound: true },
   turbopack: {
     rules: {
       "*.css": {

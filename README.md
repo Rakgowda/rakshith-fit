@@ -4,6 +4,8 @@ A one-page website for an online personal trainer, built with Next.js 16 (App Ro
 
 Home page sections: hero, about the coach, how online coaching works, programs, client stories, FAQ and a booking form that sends enquiries to WhatsApp. A second page, `/macros` (menu: "Nutrition"), has a protein calculator, a BMR and daily calories calculator, a water intake calculator, and a searchable table of food macros per 100 g.
 
+The site is in English, Kannada and Hindi: English at `/` and `/macros`, Kannada at `/kn` and `/kn/macros`, Hindi at `/hi` and `/hi/macros`.
+
 ## Run it locally
 
 Needs Node.js 20.9 or newer.
@@ -17,7 +19,9 @@ Then open http://localhost:3000.
 
 ## Make it yours
 
-Almost everything you'll change is in **`src/content/site.ts`**: brand, contact details, the about text, programs and prices, and the FAQ.
+Almost everything you'll change is in **`src/content/site.ts`**: brand, contact details, the about text, programs and prices, and the FAQ. Buttons, labels and messages are in `src/content/ui.ts`.
+
+- **Languages:** the Kannada and Hindi text is in `src/content/kn.ts` and `src/content/hi.ts`, each the whole site in that language. Prices, calories and formulas aren't repeated there: they come from `site.ts`, so a price change shows in every language. When you add or change English text, change it in both files too. The build stops if a list doesn't match, for example a new FAQ, food or program in `site.ts` that `kn.ts` or `hi.ts` doesn't have yet. Foods are matched by an id made from their English name, so renaming a food in English means updating its id in both files. The language menu (globe icon) is in the header, with links in the footer too; the site remembers the visitor's choice and opens English pages in that language next time. Kannada and Hindi use the Noto Sans Kannada and Noto Sans Devanagari fonts.
 
 - **Photo:** replace `src/assets/coach.jpg` (keep the name, or update the import in `src/components/Hero.tsx`). A portrait photo around 4:5 works best.
 - **Client stories:** the Results section is hidden while the `testimonials` list is empty. Add real stories (with each client's permission) and it appears, with its menu link.
@@ -27,13 +31,13 @@ Almost everything you'll change is in **`src/content/site.ts`**: brand, contact 
 - **Water calculator:** 30–35 ml per kg of body weight, plus 350 ml per 30 minutes of exercise and 500 ml for hot or humid weather, shown in litres and 250 ml glasses. All of these numbers are `waterCalculator` in `site.ts`. Weight is shared with the other calculators.
 - **Meal builder:** visitors add foods (by search, or the + on any row of the food table), set the grams, and see the day's calories, protein, carbs and fat against their targets from the protein and BMR calculators. Text is `mealBuilder` in `site.ts`.
 - **Saved numbers and share links:** everything typed into the nutrition tools is kept in one place (`src/components/calc-store.ts`), shared between the tools, and saved in the visitor's browser on that device only, so it's there next time ("Clear my numbers" forgets it). "Share link" copies a link such as `/macros/?w=70&h=170&a=30#protein` that reopens the page with the same numbers.
-- **Send results on WhatsApp:** each calculator result and the meal builder have a "Send to Coach Rakshith" button that opens WhatsApp with the numbers typed out and a share link. The wording is `resultsShare` in `site.ts`. On phones and tablets there's also a round WhatsApp button in the corner on every page; its message is `whatsappMessage` in `site.contact`.
-- **Plan quiz:** "Find your plan in 30 seconds" under Programs on the home page. Questions, answers and scoring are `programQuiz` in `site.ts`: each answer gives points to plans by their exact name (the build stops if a name doesn't match a program), a budget answer rules out plans above `maxBudget`, and ties go to the "Most popular" plan. The result links to WhatsApp and pre-selects the plan in the booking form.
+- **Send results on WhatsApp:** each calculator result and the meal builder have a "Send to Coach Rakshith" button that opens WhatsApp with the numbers typed out and a share link. The wording is `calc` in `ui.ts`. On phones and tablets there's also a round WhatsApp button in the corner on every page; its message is `whatsappMessage` in `site.contact`.
+- **Plan quiz:** "Find your plan in 30 seconds" under Programs on the home page. Questions, answers and scoring are `programQuiz` in `site.ts`: each answer gives points to plans by their `id` (the build stops if an id doesn't match a program), a budget answer rules out plans above `maxBudget`, and ties go to the "Most popular" plan. The result links to WhatsApp and pre-selects the plan in the booking form.
 - **Dark mode:** follows the visitor's phone or computer setting. The dark colours are the second set at the top of `src/app/globals.css`.
 - **Install as an app and offline:** the site can be added to a phone's home screen like an app (an "Install the app" button appears in the footer where the browser supports it; iPhones get a short "Share, then Add to Home Screen" hint). Once visited, the pages and calculators also work without internet. The app details are in `src/app/manifest.ts`, the icon in `src/app/app-icon.tsx`, and the offline copy is handled by the service worker in `src/app/sw.js/route.ts`, which refreshes itself on every deploy.
-- **Colours:** the theme is a light, minimal palette set at the top of `src/app/globals.css`: `canvas` (page background), `surface` (cards), `subtle` (alternating sections), `line` (borders), `fg` (text and main buttons), `muted` (secondary text) and `accent` (the green used for small highlights), with a second set for dark mode. The share picture (`src/app/og.png/route.tsx`) and `themeColor` in `src/app/layout.tsx` repeat these values, so change them there too.
+- **Colours:** the theme is a light, minimal palette set at the top of `src/app/globals.css`: `canvas` (page background), `surface` (cards), `subtle` (alternating sections), `line` (borders), `fg` (text and main buttons), `muted` (secondary text) and `accent` (the green used for small highlights), with a second set for dark mode. The share picture (`src/app/og.png/route.tsx`) and `themeColor` in `src/app/root-shell.tsx` repeat these values, so change them there too.
 - **Animation:** the hero animates in on load, and anything with a `data-reveal` attribute fades up when scrolled into view (add `style={revealDelay(i)}` to stagger a row). The styles are at the bottom of `src/app/globals.css`. People who turn on "reduce motion" on their device see no animation, and nothing is hidden if JavaScript is off.
-- **Fonts:** Inter for text and Oswald for headings, set in `src/app/layout.tsx`.
+- **Fonts:** Inter for text and Oswald for headings, set in `src/app/root-shell.tsx`. The Kannada and Hindi fonts are in `src/app/[lang]/layout.tsx`.
 - **Share picture:** the image shown when someone shares the site on WhatsApp or Instagram is made at build time from your photo and the hero text, in `src/app/og.png/route.tsx`. Open `/og.png` on the running site to see it.
 
 ## How the booking form works
@@ -69,8 +73,11 @@ On Windows PowerShell: `$env:STATIC_EXPORT=1; npm run build`.
 
 ```
 src/
-  app/          layout, home page, macros/ page, globals.css, sitemap, robots, og.png (share picture)
-  components/   one file per section, plus ui.tsx (shared bits)
-  content/      site.ts, all of the site's text
+  app/          (en)/ English pages, [lang]/ Kannada and Hindi pages, root-shell.tsx (the
+                <html> around every page), seo.ts, globals.css, sitemap, robots, og.png
+  components/   one file per section, HomePage.tsx and NutritionPage.tsx (the two pages,
+                in any language), ui.tsx (shared bits)
+  content/      site.ts and ui.ts (English text), kn.ts and hi.ts (translations),
+                i18n.ts (language helpers)
   assets/       coach photo, and fonts for the share picture
 ```

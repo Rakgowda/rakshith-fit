@@ -36,12 +36,33 @@
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
-  --font-sans: var(--font-body);
-  --font-display: var(--font-heading);
+  /* --font-script is Noto Sans Kannada or Devanagari on those pages
+     (app/[lang]/layout.tsx), for the letters Inter and Oswald don't have. */
+  --font-sans: var(--font-body), var(--font-script, sans-serif);
+  --font-display: var(--font-heading), var(--font-script, sans-serif);
 }
 
 html {
   scroll-padding-top: 5rem;
+}
+
+/* Kannada and Hindi: letter spacing breaks up joined letters, and their
+   vowel signs above and below need more room between lines. */
+:is(:lang(kn), :lang(hi)) [class*="tracking-"] {
+  letter-spacing: normal;
+}
+:is(:lang(kn), :lang(hi)) :is(h1, h2, h3) {
+  line-height: 1.35;
+}
+/* Kannada letters are wider than Latin ones at the same size, so the big
+   home page heading would run to six lines. */
+:lang(kn) .hero-title {
+  font-size: 2.5rem;
+}
+@media (min-width: 40rem) {
+  :lang(kn) .hero-title {
+    font-size: 3.75rem;
+  }
 }
 
 /* Smooth scrolling for menu links, except for people who turned on

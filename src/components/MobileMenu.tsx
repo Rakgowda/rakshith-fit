@@ -3,11 +3,19 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 /**
- * The phone menu. It's a <details> element, so it opens and closes without
+ * A drop-down menu (the phone menu, the language menu). It's a <details> element, so it opens and closes without
  * JavaScript; this adds closing it when a link inside is tapped, when you tap
  * anywhere else on the page, and on Escape.
  */
-export function MobileMenu({ summary, children }: { summary: ReactNode; children: ReactNode }) {
+export function MobileMenu({
+  summary,
+  children,
+  className = "group relative lg:hidden",
+}: {
+  summary: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
   const ref = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -36,7 +44,7 @@ export function MobileMenu({ summary, children }: { summary: ReactNode; children
   return (
     <details
       ref={ref}
-      className="group relative lg:hidden"
+      className={className}
       onClick={(e) => {
         if ((e.target as HTMLElement).closest("a")) e.currentTarget.open = false;
       }}

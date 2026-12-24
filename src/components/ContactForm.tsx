@@ -1,7 +1,10 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { fill } from "@/content/i18n";
+import type { Ui } from "@/content/ui";
 import { buttonStyles } from "./ui";
+import { useUi } from "./UiProvider";
 
 /**
  * Accepts an Indian mobile number: 10 digits starting with 6, 7, 8 or 9.
@@ -17,11 +20,9 @@ export function normalizeIndianMobile(input: string): string | null {
   return /^[6-9]\d{9}$/.test(digits) ? digits : null;
 }
 
-function phoneError(value: string): string {
-  if (!value.trim()) return "Please enter your WhatsApp number.";
-  return normalizeIndianMobile(value)
-    ? ""
-    : "Enter a 10-digit Indian mobile number, like 98765 43210.";
+function phoneError(value: string, t: Ui["form"]): string {
+  if (!value.trim()) return t.phoneRequired;
+  return normalizeIndianMobile(value) ? "" : t.phoneInvalid;
 }
 
 type Props = {
@@ -83,11 +84,12 @@ function SelectField({
 export function ContactForm({ whatsapp, goals, plans }: Props) {
   // The WhatsApp link from the last submit, kept so we can show it as a
   // fallback in case the browser blocked the new tab.
+  const t = useUi().form;
   const [sentUrl, setSentUrl] = useState("");
   const [phone, setPhone] = useState("");
   const [phoneTouched, setPhoneTouched] = useState(false);
   const phoneErrorId = useId();
-  const currentPhoneError = phoneTouched ? phoneError(phone) : "";
+  const currentPhoneError = phoneTouched ? phoneError(phone, t) : "";
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -95,7 +97,7 @@ export function ContactForm({ whatsapp, goals, plans }: Props) {
     const nameInput = form.querySelector<HTMLInputElement>('input[name="name"]');
     const name = nameInput?.value.trim() ?? "";
     if (!name) {
-      nameInput?.setCustomValidity("Please enter your name.");
+      nameInput?.setCustomValidity(t.nameRequired);
       nameInput?.reportValidity();
       return;
     }
@@ -109,12 +111,12 @@ export function ContactForm({ whatsapp, goals, plans }: Props) {
     const data = new FormData(form);
     const message = String(data.get("message") ?? "").trim();
     const lines = [
-      "Hi! I'd like to book a free consult.",
-      `Name: ${name}`,
-      `Phone: +91 ${mobile}`,
-      `Goal: ${data.get("goal")}`,
-      `Interested in: ${data.get("plan")}`,
-      message ? `About me: ${message}` : "",
+      t.message.intro,
+      fill(t.message.name, { v: name }),
+      fill(t.message.phone, { v: `+91 ${mobile}` }),
+      fill(t.message.goal, { v: String(data.get("goal")) }),
+      fill(t.message.plan, { v: String(data.get("plan")) }),
+      message ? fill(t.message.about, { v: message }) : "",
     ].filter(Boolean);
 
     const url = `https://wa.me/${whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
@@ -129,18 +131,18 @@ export function ContactForm({ whatsapp, goals, plans }: Props) {
     <form onSubmit={handleSubmit} data-reveal className="rounded-3xl border border-line bg-surface p-6 sm:p-8">
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block text-sm font-medium">
-          Your name
+          {t.name}
           <input
             name="name"
             required
             autoComplete="name"
             className={field}
-            placeholder="Full name"
+            placeholder={t.namePlaceholder}
             onInput={(e) => e.currentTarget.setCustomValidity("")}
           />
         </label>
         <label className="block text-sm font-medium">
-          WhatsApp number
+          {t.phone}
           <input
             name="phone"
             required
@@ -163,41 +165,36 @@ export function ContactForm({ whatsapp, goals, plans }: Props) {
           )}
         </label>
         <label className="block text-sm font-medium sm:col-span-2">
-          Main goal
+          {t.goal}
           <SelectField name="goal" defaultValue={goals[0]} options={goals} className={field} />
         </label>
         <label className="block text-sm font-medium sm:col-span-2">
-          Program
-          <SelectField
-            name="plan"
-            defaultValue="Not sure yet"
-            options={["Not sure yet", ...plans]}
-            className={field}
-          />
+          {t.program}
+          <SelectField name="plan" defaultValue={t.notSure} options={[t.notSure, ...plans]} className={field} />
         </label>
         <label className="block text-sm font-medium sm:col-span-2">
-          Tell me about your routine (optional)
-          <textarea
-            name="message"
-            rows={4}
-            className={`${field} h-auto py-3`}
-            placeholder="Your job, how often you train now, any injuries..."
-          />
+          {t.routine}
+          <textarea name="message" rows={4} className={`${field} h-auto py-3`} placeholder={t.routinePlaceholder} />
         </label>
       </div>
       <button type="submit" className={`${buttonStyles.primary} mt-6 w-full`}>
-        Send on WhatsApp
+        {t.submit}
       </button>
       <p role="status" className="mt-4 text-center text-sm text-muted">
         {sentUrl ? (
           <>
-            WhatsApp should have opened in a new tab. Just press send there.{" "}
-            <a href={sentUrl} target="_blank" rel="noopener noreferrer" className="text-fg underline decoration-accent underline-offset-4">
-              Didn&apos;t open? Tap here.
+            {t.sent}{" "}
+            <a
+              href={sentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-fg underline decoration-accent underline-offset-4"
+            >
+              {t.didntOpen}
             </a>
           </>
         ) : (
-          "No spam. Your details only go to me."
+          t.noSpam
         )}
       </p>
     </form>

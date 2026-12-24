@@ -1,15 +1,16 @@
-import { programs } from "@/content/site";
+import type { Content } from "@/content/i18n";
 import { ArrowIcon, Container, SectionHeading, CheckIcon, buttonStyles, revealDelay } from "./ui";
 
-export function Programs() {
+export function Programs({ c }: { c: Content }) {
+  const { programs } = c;
   return (
     <section id="programs" className="py-20 sm:py-28">
       <Container>
         <SectionHeading
           center
-          eyebrow="Programs"
-          title="Pick the level of support you need"
-          intro="Every plan starts with a free consult call, so you can ask anything before you commit."
+          eyebrow={c.ui.programs.eyebrow}
+          title={c.ui.programs.title}
+          intro={c.ui.programs.intro}
         />
         <div className="mt-14 grid gap-6 lg:grid-cols-3">
           {programs.map((p, i) => (
@@ -18,12 +19,14 @@ export function Programs() {
               data-reveal
               style={revealDelay(i, 120)}
               className={`relative flex flex-col rounded-3xl border p-8 transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_50px_-24px_rgb(0_0_0/0.3)] ${
-                p.featured ? "border-fg bg-surface shadow-[0_16px_40px_-20px_rgb(0_0_0/0.25)]" : "border-line bg-surface"
+                p.featured
+                  ? "border-fg bg-surface shadow-[0_16px_40px_-20px_rgb(0_0_0/0.25)]"
+                  : "border-line bg-surface"
               }`}
             >
               {p.featured ? (
                 <span className="absolute -top-3 left-8 rounded-full bg-fg px-3 py-1 text-xs font-bold tracking-wide text-canvas uppercase">
-                  Most popular
+                  {c.ui.programs.mostPopular}
                 </span>
               ) : null}
               <h3 className="font-display text-2xl font-semibold uppercase">{p.name}</h3>
@@ -41,15 +44,15 @@ export function Programs() {
                 ))}
               </ul>
               <a href="#contact" className={`${p.featured ? buttonStyles.primary : buttonStyles.secondary} mt-10`}>
-                Start with a free consult
+                {c.ui.programs.cta}
               </a>
             </article>
           ))}
         </div>
         <p data-reveal className="mt-10 text-center text-muted">
-          Not sure which one fits?{" "}
+          {c.ui.programs.quizPrompt}{" "}
           <a href="#quiz" className="group font-semibold text-fg underline-offset-4 hover:text-accent hover:underline">
-            Find your plan in 30 seconds <ArrowIcon />
+            {c.ui.programs.quizLink} <ArrowIcon />
           </a>
         </p>
       </Container>

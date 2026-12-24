@@ -14,7 +14,18 @@ const version = new Date().toISOString();
 const worker = `
 const CACHE = "rakshith-fit-${version}";
 const base = new URL(self.registration.scope).pathname;
-const PAGES = [base, base + "macros/"];
+// The English pages, plus the Kannada or Hindi ones if the site is open in
+// that language. Other pages are saved the first time they're visited.
+const LANGS = ["kn", "hi"];
+const pagesFor = (prefix) => [base + prefix, base + prefix + "macros/"];
+async function pagesToSave() {
+  const prefixes = new Set([""]);
+  for (const client of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) {
+    const path = new URL(client.url).pathname;
+    for (const l of LANGS) if (path.startsWith(base + l + "/")) prefixes.add(l + "/");
+  }
+  return [...prefixes].flatMap(pagesFor);
+}
 
 // Pages may be saved as "/macros/" or "/macros"; treat them the same.
 const pageKey = (url) => {
@@ -31,7 +42,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
-      for (const page of PAGES) {
+      for (const page of await pagesToSave()) {
         try {
           const res = await fetch(page, { cache: "no-cache" });
           if (!res.ok) continue;

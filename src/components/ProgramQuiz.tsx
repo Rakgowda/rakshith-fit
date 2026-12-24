@@ -2,7 +2,9 @@
 
 import { useRef, useState } from "react";
 import type { Program, QuizOption } from "@/content/site";
+import { fill } from "@/content/i18n";
 import { ArrowIcon, ChatIcon, CheckIcon, buttonStyles } from "./ui";
+import { useUi } from "./UiProvider";
 
 type Props = {
   programs: Program[];
@@ -26,12 +28,13 @@ export function suggestProgram(programs: Program[], picked: QuizOption[]) {
   const affordable = programs.filter((p) => priceOf(p) <= budget);
   // Nothing fits the budget: suggest the least expensive plan.
   const pool = affordable.length ? affordable : [...programs].sort((a, b) => priceOf(a) - priceOf(b)).slice(0, 1);
-  const score = (p: Program) => picked.reduce((n, o) => n + (o.points?.[p.name] ?? 0), 0) + (p.featured ? 0.5 : 0);
+  const score = (p: Program) => picked.reduce((n, o) => n + (o.points?.[p.id] ?? 0), 0) + (p.featured ? 0.5 : 0);
   return pool.reduce((best, p) => (score(p) > score(best) ? p : best));
 }
 
 /** One question at a time, then a suggested plan with ways to get in touch. */
 export function ProgramQuiz({ programs, questions, whatsapp, text }: Props) {
+  const t = useUi().quiz;
   const [answers, setAnswers] = useState<number[]>([]);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const step = answers.length;
@@ -60,14 +63,14 @@ export function ProgramQuiz({ programs, questions, whatsapp, text }: Props) {
     <div data-reveal className="mx-auto mt-10 max-w-2xl rounded-3xl border border-line bg-surface p-6 sm:p-10">
       {/* Progress */}
       <div className="flex items-center justify-between gap-4 text-sm text-muted">
-        <span aria-live="polite">{done ? "Done" : `Question ${step + 1} of ${questions.length}`}</span>
+        <span aria-live="polite">{done ? t.done : fill(t.progress, { n: step + 1, total: questions.length })}</span>
         {step > 0 ? (
           <button
             type="button"
             onClick={() => go(answers.slice(0, done ? questions.length - 1 : step - 1))}
             className="hover:text-fg"
           >
-            ← Back
+            {t.back}
           </button>
         ) : null}
       </div>

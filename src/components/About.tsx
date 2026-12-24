@@ -1,11 +1,12 @@
-import { about } from "@/content/site";
+import type { Content } from "@/content/i18n";
 import { Container, SectionHeading, CheckIcon, revealDelay } from "./ui";
 
-export function About() {
+export function About({ c }: { c: Content }) {
+  const { about } = c;
   return (
     <section id="about" className="border-t border-line/60 py-20 sm:py-28">
       <Container className="grid gap-12 lg:grid-cols-2">
-        <SectionHeading eyebrow="About your coach" title={about.title} />
+        <SectionHeading eyebrow={c.ui.about.eyebrow} title={about.title} />
         <div data-reveal style={revealDelay(1, 120)}>
           {about.paragraphs.map((p) => (
             <p key={p.slice(0, 24)} className="mb-5 text-lg leading-relaxed text-muted">

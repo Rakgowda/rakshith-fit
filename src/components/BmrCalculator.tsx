@@ -6,13 +6,14 @@ import {
   ResultActions,
   chip,
   chipState,
-  rangeError,
   readField,
   updateCalc,
   useCalc,
   useCountUp,
 } from "./calculator-kit";
 import type { CalcState } from "./calc-store";
+import { fill } from "@/content/i18n";
+import { useUi } from "./UiProvider";
 
 export type BmrConfig = {
   activityLevels: { label: string; description: string; factor: number }[];
@@ -61,27 +62,26 @@ export function BmrCalculator({ activityLevels, goals }: BmrConfig) {
   });
   const bmrShown = useCountUp(bmr);
   const maintenanceShown = useCountUp(maintenance);
+  const ui = useUi();
+  const t = ui.bmr;
 
   // What's still needed, for the prompt shown before there's a result.
   const missing = [
-    sex === null && "your sex",
-    weight.state !== "ok" && "weight",
-    height.state !== "ok" && "height",
-    age.state !== "ok" && "age",
+    sex === null && t.missingSex,
+    weight.state !== "ok" && t.missingWeight,
+    height.state !== "ok" && t.missingHeight,
+    age.state !== "ok" && t.missingAge,
   ].filter(Boolean) as string[];
   const anyInvalid = [weight, height, age].some((f) => f.state === "invalid");
-  const prompt = underAge
-    ? "The BMR formula is for adults, so it isn't accurate for teenagers. Ask a doctor or sports dietitian instead."
-    : anyInvalid
-      ? "Check the fields marked in red."
-      : `Enter ${missing.length > 1 ? `${missing.slice(0, -1).join(", ")} and ${missing.at(-1)}` : missing[0]} to see your BMR.`;
+  const fields = missing.length > 1 ? `${missing.slice(0, -1).join(", ")} ${t.and} ${missing.at(-1)}` : missing[0];
+  const prompt = underAge ? t.underAge : anyInvalid ? ui.calc.checkRed : fill(t.enterMissing, { fields });
 
   return (
     <div data-reveal className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
       {/* Inputs */}
       <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8">
         <fieldset>
-          <legend className="text-sm font-medium">Sex</legend>
+          <legend className="text-sm font-medium">{t.sex}</legend>
           <div className="mt-2 flex gap-2">
             {(["male", "female"] as const).map((s) => (
               <button
@@ -89,18 +89,18 @@ export function BmrCalculator({ activityLevels, goals }: BmrConfig) {
                 type="button"
                 aria-pressed={sex === s}
                 onClick={() => updateCalc({ sex: s })}
-                className={`${chip} min-w-24 capitalize ${chipState(sex === s)}`}
+                className={`${chip} min-w-24 ${chipState(sex === s)}`}
               >
-                {s}
+                {s === "male" ? t.male : t.female}
               </button>
             ))}
           </div>
-          <p className="mt-2 text-sm text-muted">The formula is slightly different for men and women.</p>
+          <p className="mt-2 text-sm text-muted">{t.sexHint}</p>
         </fieldset>
 
         <div className="mt-5 grid gap-5 sm:grid-cols-3">
           <NumberField
-            label="Weight"
+            label={ui.calc.weight}
             unit="kg"
             value={s.weight}
             onChange={(v) => updateCalc({ weight: v })}
@@ -108,10 +108,10 @@ export function BmrCalculator({ activityLevels, goals }: BmrConfig) {
             step="0.5"
             limits={LIMITS.weight}
             hint=""
-            error={weight.state === "invalid" ? rangeError("a weight", "kg", LIMITS.weight) : ""}
+            error={weight.state === "invalid" ? fill(ui.calc.weightError, LIMITS.weight) : ""}
           />
           <NumberField
-            label="Height"
+            label={ui.calc.height}
             unit="cm"
             value={s.height}
             onChange={(v) => updateCalc({ height: v })}
@@ -119,24 +119,24 @@ export function BmrCalculator({ activityLevels, goals }: BmrConfig) {
             step="1"
             limits={LIMITS.height}
             hint=""
-            error={height.state === "invalid" ? rangeError("a height", "cm", LIMITS.height) : ""}
+            error={height.state === "invalid" ? fill(ui.calc.heightError, LIMITS.height) : ""}
           />
           <NumberField
-            label="Age"
-            unit="yrs"
+            label={ui.calc.age}
+            unit={ui.calc.years}
             value={s.age}
             onChange={(v) => updateCalc({ age: v })}
             placeholder="30"
             step="1"
             limits={LIMITS.age}
             hint=""
-            error={age.state === "invalid" ? rangeError("an age", "years", LIMITS.age) : ""}
+            error={age.state === "invalid" ? fill(ui.calc.ageError, LIMITS.age) : ""}
           />
         </div>
-        <p className="mt-2 text-sm text-muted">Shared with the other calculators on this page.</p>
+        <p className="mt-2 text-sm text-muted">{t.shared}</p>
 
         <fieldset className="mt-6">
-          <legend className="text-sm font-medium">Activity level</legend>
+          <legend className="text-sm font-medium">{t.activity}</legend>
           <div className="mt-2 grid gap-2">
             {activityLevels.map((a, i) => (
               <button
@@ -160,19 +160,19 @@ export function BmrCalculator({ activityLevels, goals }: BmrConfig) {
       <div className="rounded-3xl border border-accent/25 bg-accent/[0.05] p-6 sm:p-8" aria-live="polite">
         {ready ? (
           <>
-            <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">Your BMR</p>
+            <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">{t.result}</p>
             <p className="mt-2 font-display text-5xl font-bold sm:text-6xl">{kcal(bmrShown)} kcal</p>
-            <p className="mt-2 text-muted">a day at complete rest, before any movement or exercise.</p>
+            <p className="mt-2 text-muted">{t.atRest}</p>
 
             <div className="mt-6 rounded-2xl border border-line bg-surface p-5">
-              <p className="text-sm text-muted">Calories to keep your weight steady ({activity.label.toLowerCase()})</p>
+              <p className="text-sm text-muted">{fill(t.maintenance, { activity: activity.label.toLowerCase() })}</p>
               <p className="mt-1">
                 <span className="font-display text-3xl font-bold whitespace-nowrap">{kcal(maintenanceShown)} kcal</span>
-                <span className="ml-2 text-muted">a day</span>
+                <span className="ml-2 text-muted">{t.aDay}</span>
               </p>
             </div>
 
-            <h3 className="mt-8 text-sm font-semibold tracking-wider text-muted uppercase">Daily calorie targets</h3>
+            <h3 className="mt-8 text-sm font-semibold tracking-wider text-muted uppercase">{t.targets}</h3>
             <ul className="mt-3 divide-y divide-line border-y border-line">
               {targets.map((g) => (
                 <li key={g.label} className="flex items-baseline justify-between gap-4 py-2.5">
@@ -181,7 +181,7 @@ export function BmrCalculator({ activityLevels, goals }: BmrConfig) {
                     {g.change ? (
                       <span className="ml-2 text-sm text-muted">
                         {g.floored
-                          ? "kept at your BMR"
+                          ? t.keptAtBmr
                           : `${g.change > 0 ? "+" : "−"}${Math.abs(Math.round(g.change * 100))}%`}
                       </span>
                     ) : null}
@@ -191,19 +191,27 @@ export function BmrCalculator({ activityLevels, goals }: BmrConfig) {
               ))}
             </ul>
             <ResultActions
-              tool="BMR calculator"
+              tool={t.tool}
               hash="bmr"
               lines={[
-                `${sex === "male" ? "Male" : "Female"}, ${weight.value} kg, ${height.value} cm, ${age.value} years, ${activity.label.toLowerCase()}`,
-                `BMR: ${kcal(bmr)} kcal a day`,
-                `Maintenance: ${kcal(maintenance)} kcal a day`,
-                ...targets.filter((t) => t.change).map((t) => `${t.label}: ${kcal(t.kcal)} kcal a day`),
+                fill(t.messageStats, {
+                  sex: sex === "male" ? t.male : t.female,
+                  weight: weight.value,
+                  height: height.value,
+                  age: age.value,
+                  activity: activity.label.toLowerCase(),
+                }),
+                fill(t.messageBmr, { kcal: kcal(bmr) }),
+                fill(t.messageMaintenance, { kcal: kcal(maintenance) }),
+                ...targets
+                  .filter((g) => g.change)
+                  .map((g) => fill(t.messageTarget, { goal: g.label, kcal: kcal(g.kcal) })),
               ]}
             />
           </>
         ) : (
           <div className="flex h-full min-h-48 flex-col justify-center">
-            <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">Your BMR</p>
+            <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">{t.result}</p>
             <p className="mt-2 font-display text-5xl font-bold text-muted/50 sm:text-6xl">— kcal</p>
             <p className="mt-2 text-muted">{prompt}</p>
           </div>

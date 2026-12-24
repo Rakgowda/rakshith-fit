@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { foods, type Food } from "@/content/site";
+import { foods } from "@/content/site";
 
 /**
  * Everything typed into the nutrition tools on /macros, in one place so the
@@ -41,13 +41,7 @@ export const DEFAULTS: CalcState = {
 const STORAGE_KEY = "rakshith-fit:nutrition:v1";
 const MAX_PLAN_ITEMS = 40;
 
-/** A short id for a food that stays the same when the list is reordered. */
-export const foodId = (f: Pick<Food, "name" | "state">) =>
-  `${f.name} ${f.state}`
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-export const foodsById = new Map(foods.map((f) => [foodId(f), f]));
+export const foodsById = new Map(foods.map((f) => [f.id, f]));
 
 // Short names used in share links.
 const PARAMS = {

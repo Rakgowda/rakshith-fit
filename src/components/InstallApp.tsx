@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { Rich } from "./ui";
+import { useUi } from "./UiProvider";
 
-// The browser's "this site can be installed" event. The script in layout.tsx
+// The browser's "this site can be installed" event. The script in root-shell.tsx
 // catches it early (it can fire before this component loads) and keeps it on
 // window.__installPrompt until the visitor taps the button.
 type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
@@ -54,12 +56,12 @@ function getOffer(): "prompt" | "ios" | null {
 
 /** "Install the app" in the footer, shown only where the browser allows it. */
 export function InstallAppButton() {
+  const t = useUi().footer;
   const offer = useSyncExternalStore(subscribe, getOffer, () => null);
   if (offer === "ios") {
     return (
       <p className="mt-4 text-sm text-muted">
-        Use it like an app: tap <span className="font-medium text-fg">Share</span>, then{" "}
-        <span className="font-medium text-fg">Add to Home Screen</span>.
+        <Rich text={t.iosHint} boldClassName="font-medium text-fg" />
       </p>
     );
   }
@@ -90,7 +92,7 @@ export function InstallAppButton() {
       >
         <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
       </svg>
-      Install the app
+      {t.install}
     </button>
   );
 }

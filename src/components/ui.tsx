@@ -1,8 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 /** Staggers scroll reveals in a row: the nth item waits n × step ms. */
-export const revealDelay = (index: number, step = 90) =>
-  ({ "--reveal-delay": `${index * step}ms` }) as CSSProperties;
+export const revealDelay = (index: number, step = 90) => ({ "--reveal-delay": `${index * step}ms` }) as CSSProperties;
 
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-6xl px-5 sm:px-8 ${className}`}>{children}</div>;
@@ -124,5 +123,43 @@ export function CloseIcon({ className = "" }: { className?: string }) {
     <svg {...strokeIcon(className)}>
       <path d="M6 6l12 12M18 6 6 18" />
     </svg>
+  );
+}
+
+/**
+ * Shows a piece of text from the content files, turning **stars** into
+ * bold and [text](#section) into a link. Lets translations put the bold
+ * word or link wherever their sentence needs it.
+ */
+export function Rich({
+  text,
+  boldClassName = "font-semibold text-fg",
+  linkClassName = "font-medium text-fg underline underline-offset-4",
+}: {
+  text: string;
+  boldClassName?: string;
+  linkClassName?: string;
+}) {
+  const parts = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g);
+  return (
+    <>
+      {parts.map((part, i) => {
+        const bold = /^\*\*([^*]+)\*\*$/.exec(part);
+        if (bold)
+          return (
+            <span key={i} className={boldClassName}>
+              {bold[1]}
+            </span>
+          );
+        const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part);
+        if (link)
+          return (
+            <a key={i} href={link[2]} className={linkClassName}>
+              {link[1]}
+            </a>
+          );
+        return part;
+      })}
+    </>
   );
 }

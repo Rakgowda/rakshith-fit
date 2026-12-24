@@ -1,14 +1,19 @@
 "use client";
 
 import { useId, useState } from "react";
-import { foods } from "@/content/site";
+import { fill } from "@/content/i18n";
+import type { Food } from "@/content/site";
+import type { Ui } from "@/content/ui";
 import { computeBmr, type BmrConfig } from "./BmrCalculator";
 import { computeProtein, type ProteinConfig } from "./ProteinCalculator";
-import { addToPlan, foodId, foodsById, planTotals, removeFromPlan, updateCalc, useCalc } from "./calc-store";
+import { addToPlan, foodsById, planTotals, removeFromPlan, updateCalc, useCalc } from "./calc-store";
 import { ResultActions, chip, chipState, useCountUp } from "./calculator-kit";
-import { CloseIcon, PlusIcon } from "./ui";
+import { CloseIcon, PlusIcon, Rich } from "./ui";
+import { useUi } from "./UiProvider";
 
 type Props = {
+  // The foods in the page's language (same ids and numbers in every language).
+  foods: Food[];
   protein: ProteinConfig;
   bmr: BmrConfig;
   defaultGrams: number;
@@ -26,34 +31,41 @@ function TargetBar({
   low,
   high,
   unit,
+  t,
 }: {
   name: string;
   value: number;
   low: number;
   high: number;
   unit: string;
+  t: Ui["meal"];
 }) {
   const scale = Math.max(high * 1.15, value, 1);
   const pct = (n: number) => `${Math.min(100, (n / scale) * 100)}%`;
   // Within 5% of a single-number target counts as on target.
   const lowOk = low === high ? low * 0.95 : low;
   const highOk = low === high ? high * 1.05 : high;
+  const onTarget = value >= lowOk && value <= highOk;
   const status =
     value < lowOk
-      ? `${whole(low - value)} ${unit} to go`
+      ? fill(t.toGo, { n: whole(low - value), unit })
       : value > highOk
-        ? `${whole(value - high)} ${unit} over`
-        : "On target";
+        ? fill(t.over, { n: whole(value - high), unit })
+        : t.onTarget;
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="font-medium">
           {name}{" "}
           <span className="text-muted">
-            {whole(value)} of {low === high ? whole(low) : `${whole(low)}–${whole(high)}`} {unit}
+            {fill(t.of, {
+              value: whole(value),
+              target: low === high ? whole(low) : `${whole(low)}–${whole(high)}`,
+              unit,
+            })}
           </span>
         </span>
-        <span className={status === "On target" ? "font-semibold text-accent" : "text-muted"}>{status}</span>
+        <span className={onTarget ? "font-semibold text-accent" : "text-muted"}>{status}</span>
       </div>
       <div className="relative mt-2 h-2.5 overflow-hidden rounded-full bg-line/70">
         {/* The target zone, then the day's total on top of it. */}
@@ -71,14 +83,16 @@ function TargetBar({
 }
 
 /** Pick foods and amounts; shows the day's totals against the calculators' targets. */
-export function MealBuilder({ protein, bmr, defaultGrams }: Props) {
+export function MealBuilder({ foods, protein, bmr, defaultGrams }: Props) {
   const s = useCalc();
+  const t = useUi().meal;
+  const byId = new Map(foods.map((f) => [f.id, f]));
   const [query, setQuery] = useState("");
   const searchId = useId();
   const listId = useId();
 
   const items = s.plan.flatMap((i) => {
-    const food = foodsById.get(i.food);
+    const food = byId.get(i.food);
     return food ? [{ ...i, data: food }] : [];
   });
   const totals = planTotals(s.plan);
@@ -92,7 +106,14 @@ export function MealBuilder({ protein, bmr, defaultGrams }: Props) {
   const q = query.trim().toLowerCase();
   const inPlan = new Set(s.plan.map((i) => i.food));
   const matches = q
-    ? foods.filter((f) => !inPlan.has(foodId(f)) && label(f).toLowerCase().includes(q)).slice(0, MAX_MATCHES)
+    ? foods
+        .filter((f) => {
+          // Match the name in this language or in English ("paneer" works everywhere).
+          const english = foodsById.get(f.id);
+          const words = `${label(f)} ${english ? label(english) : ""}`.toLowerCase();
+          return !inPlan.has(f.id) && words.includes(q);
+        })
+        .slice(0, MAX_MATCHES)
     : [];
 
   function add(id: string) {
@@ -104,9 +125,9 @@ export function MealBuilder({ protein, bmr, defaultGrams }: Props) {
 
   // Share of calories from protein, carbs and fat.
   const split = [
-    { name: "Protein", kcal: totals.protein * 4, className: "bg-accent" },
-    { name: "Carbs", kcal: totals.carbs * 4, className: "bg-fg/70" },
-    { name: "Fat", kcal: totals.fat * 9, className: "bg-muted/40" },
+    { name: t.protein, kcal: totals.protein * 4, className: "bg-accent" },
+    { name: t.carbs, kcal: totals.carbs * 4, className: "bg-fg/70" },
+    { name: t.fat, kcal: totals.fat * 9, className: "bg-muted/40" },
   ];
   const splitTotal = split.reduce((n, x) => n + x.kcal, 0) || 1;
 
@@ -115,7 +136,7 @@ export function MealBuilder({ protein, bmr, defaultGrams }: Props) {
       {/* Foods */}
       <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8">
         <label htmlFor={searchId} className="block text-sm font-medium">
-          Add a food
+          {t.addFood}
         </label>
         <input
           id={searchId}
@@ -125,20 +146,20 @@ export function MealBuilder({ protein, bmr, defaultGrams }: Props) {
           onKeyDown={(e) => {
             if (e.key === "Enter" && matches[0]) {
               e.preventDefault();
-              add(foodId(matches[0]));
+              add(matches[0].id);
             }
           }}
-          placeholder="Search, e.g. rice, egg, paneer"
+          placeholder={t.search}
           aria-controls={listId}
           autoComplete="off"
           className="mt-2 block h-12 w-full rounded-xl border border-line bg-canvas px-4 text-base text-fg placeholder:text-muted/60 focus:border-fg focus:outline-none"
         />
-        <ul id={listId} aria-label="Matching foods" className={matches.length ? "mt-2 grid gap-1.5" : "hidden"}>
+        <ul id={listId} aria-label={t.matches} className={matches.length ? "mt-2 grid gap-1.5" : "hidden"}>
           {matches.map((f) => (
-            <li key={foodId(f)}>
+            <li key={f.id}>
               <button
                 type="button"
-                onClick={() => add(foodId(f))}
+                onClick={() => add(f.id)}
                 className="flex w-full items-center gap-3 rounded-xl border border-line px-3 py-2 text-left text-sm transition hover:border-fg"
               >
                 <PlusIcon className="size-4 text-accent" />
@@ -146,7 +167,7 @@ export function MealBuilder({ protein, bmr, defaultGrams }: Props) {
                   {f.name} <span className="text-muted">{f.state}</span>
                 </span>
                 <span className="shrink-0 text-xs text-muted tabular-nums">
-                  {tenths(f.protein)} g protein · {whole(f.kcal)} kcal per 100 g
+                  {fill(t.per100, { p: tenths(f.protein), kcal: whole(f.kcal) })}
                 </span>
               </button>
             </li>
@@ -154,14 +175,13 @@ export function MealBuilder({ protein, bmr, defaultGrams }: Props) {
         </ul>
         {q && !matches.length ? (
           <p className="mt-2 text-sm text-muted" role="status">
-            No foods match &ldquo;{query.trim()}&rdquo;
-            {inPlan.size ? " that aren't already added" : ""}.
+            {fill(inPlan.size ? t.noMatchNew : t.noMatch, { q: query.trim() })}
           </p>
         ) : null}
 
         <div className="mt-6 flex items-baseline justify-between gap-3">
           <h3 className="text-sm font-semibold tracking-wider text-muted uppercase">
-            Your day {items.length ? `(${items.length})` : ""}
+            {t.yourDay} {items.length ? `(${items.length})` : ""}
           </h3>
           {items.length ? (
             <button
@@ -169,7 +189,7 @@ export function MealBuilder({ protein, bmr, defaultGrams }: Props) {
               onClick={() => updateCalc({ plan: [] })}
               className="text-sm text-muted underline-offset-4 hover:text-fg hover:underline"
             >
-              Clear all
+              {t.clearAll}
             </button>
           ) : null}
         </div>
@@ -184,11 +204,14 @@ export function MealBuilder({ protein, bmr, defaultGrams }: Props) {
                       {i.data.name} <span className="text-sm font-normal text-muted">{i.data.state}</span>
                     </p>
                     <p className="text-sm text-muted tabular-nums">
-                      {whole((i.data.kcal * g) / 100)} kcal · {tenths((i.data.protein * g) / 100)} g protein
+                      {fill(t.itemLine, {
+                        kcal: whole((i.data.kcal * g) / 100),
+                        p: tenths((i.data.protein * g) / 100),
+                      })}
                     </p>
                   </div>
                   <label className="relative shrink-0">
-                    <span className="sr-only">Grams of {label(i.data)}</span>
+                    <span className="sr-only">{fill(t.gramsOf, { food: label(i.data) })}</span>
                     <input
                       id={`grams-${i.food}`}
                       type="text"
@@ -210,7 +233,7 @@ export function MealBuilder({ protein, bmr, defaultGrams }: Props) {
                   <button
                     type="button"
                     onClick={() => removeFromPlan(i.food)}
-                    aria-label={`Remove ${label(i.data)}`}
+                    aria-label={fill(t.remove, { food: label(i.data) })}
                     className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-subtle hover:text-fg"
                   >
                     <CloseIcon className="size-4" />
@@ -221,21 +244,20 @@ export function MealBuilder({ protein, bmr, defaultGrams }: Props) {
           </ul>
         ) : (
           <p className="mt-3 rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-muted">
-            Nothing added yet. Search above, or tap <span className="font-semibold text-fg">+</span> next to any food in
-            the table below.
+            <Rich text={t.empty} />
           </p>
         )}
       </div>
 
       {/* Totals */}
       <div className="rounded-3xl border border-accent/25 bg-accent/[0.05] p-6 sm:p-8" aria-live="polite">
-        <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">Your day adds up to</p>
+        <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">{t.total}</p>
         <p className="mt-2 font-display text-5xl font-bold sm:text-6xl">{whole(kcalShown)} kcal</p>
         <dl className="mt-4 grid grid-cols-3 gap-3">
           {[
-            ["Protein", totals.protein],
-            ["Carbs", totals.carbs],
-            ["Fat", totals.fat],
+            [t.protein, totals.protein],
+            [t.carbs, totals.carbs],
+            [t.fat, totals.fat],
           ].map(([name, value]) => (
             <div key={name} className="rounded-2xl border border-line bg-surface px-4 py-3">
               <dt className="text-xs text-muted uppercase">{name}</dt>
@@ -259,64 +281,59 @@ export function MealBuilder({ protein, bmr, defaultGrams }: Props) {
               {split.map((x) => (
                 <span key={x.name} className="inline-flex items-center gap-1.5">
                   <span className={`size-2 rounded-full ${x.className}`} aria-hidden="true" />
-                  {x.name} {Math.round((x.kcal / splitTotal) * 100)}% of calories
+                  {fill(t.share, { name: x.name, pct: Math.round((x.kcal / splitTotal) * 100) })}
                 </span>
               ))}
             </p>
           </div>
         ) : null}
 
-        <h3 className="mt-8 text-sm font-semibold tracking-wider text-muted uppercase">Against your targets</h3>
+        <h3 className="mt-8 text-sm font-semibold tracking-wider text-muted uppercase">{t.against}</h3>
         {b.ready ? (
-          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Calorie target">
-            {b.targets.map((t, i) => (
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t.calorieTarget}>
+            {b.targets.map((goal, i) => (
               <button
-                key={t.label}
+                key={goal.label}
                 type="button"
                 aria-pressed={goalIndex === i}
                 onClick={() => updateCalc({ calorieGoal: i })}
                 className={`${chip} py-1.5 ${chipState(goalIndex === i)}`}
               >
-                {t.label}
+                {goal.label}
               </button>
             ))}
           </div>
         ) : null}
         <div className="mt-4 grid gap-4">
           {b.ready ? (
-            <TargetBar name="Calories" value={totals.kcal} low={kcalTarget} high={kcalTarget} unit="kcal" />
+            <TargetBar name={t.calories} value={totals.kcal} low={kcalTarget} high={kcalTarget} unit="kcal" t={t} />
           ) : null}
-          {p.ready ? <TargetBar name="Protein" value={totals.protein} low={p.low} high={p.high} unit="g" /> : null}
+          {p.ready ? (
+            <TargetBar name={t.protein} value={totals.protein} low={p.low} high={p.high} unit="g" t={t} />
+          ) : null}
         </div>
         {!b.ready || !p.ready ? (
           <p className="mt-3 text-sm text-muted">
-            Fill in the{" "}
-            {!p.ready ? (
-              <a href="#protein" className="font-medium text-fg underline underline-offset-4">
-                protein calculator
-              </a>
-            ) : null}
-            {!p.ready && !b.ready ? " and " : ""}
-            {!b.ready ? (
-              <a href="#bmr" className="font-medium text-fg underline underline-offset-4">
-                BMR calculator
-              </a>
-            ) : null}{" "}
-            to compare your day with your targets.
+            <Rich text={!p.ready && !b.ready ? t.fillBoth : !p.ready ? t.fillProtein : t.fillBmr} />
           </p>
         ) : null}
 
         {items.length ? (
           <ResultActions
-            tool="meal builder"
+            tool={t.tool}
             hash="meal"
             lines={[
-              ...items.map((i) => `${Number(i.grams) || 0} g ${label(i.data)}`),
-              `Total: ${whole(totals.kcal)} kcal, ${whole(totals.protein)} g protein, ${whole(totals.carbs)} g carbs, ${whole(totals.fat)} g fat`,
+              ...items.map((i) => fill(t.messageItem, { g: Number(i.grams) || 0, food: label(i.data) })),
+              fill(t.messageTotal, {
+                kcal: whole(totals.kcal),
+                p: whole(totals.protein),
+                c: whole(totals.carbs),
+                f: whole(totals.fat),
+              }),
               ...(b.ready
-                ? [`Calorie target (${b.targets[goalIndex].label.toLowerCase()}): ${whole(kcalTarget)} kcal`]
+                ? [fill(t.messageCalories, { goal: b.targets[goalIndex].label.toLowerCase(), kcal: whole(kcalTarget) })]
                 : []),
-              ...(p.ready ? [`Protein target: ${p.low}–${p.high} g`] : []),
+              ...(p.ready ? [fill(t.messageProtein, { low: p.low, high: p.high })] : []),
             ]}
           />
         ) : null}

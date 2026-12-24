@@ -1,60 +1,58 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { MacroTable } from "@/components/MacroTable";
-import { ProteinCalculator, type ProteinExample } from "@/components/ProteinCalculator";
-import { BmrCalculator } from "@/components/BmrCalculator";
-import { WaterCalculator } from "@/components/WaterCalculator";
-import { MealBuilder } from "@/components/MealBuilder";
-import { SavedNotice } from "@/components/calculator-kit";
-import { ArrowIcon, Container, SectionHeading, buttonStyles } from "@/components/ui";
-import { bmrCalculator, foods, macrosPage, mealBuilder, proteinCalculator, waterCalculator } from "@/content/site";
+import { en } from "@/content/en";
+import { getContent, localeHref, type Locale } from "@/content/i18n";
+import { Navbar } from "./Navbar";
+import { Footer } from "./Footer";
+import { MacroTable } from "./MacroTable";
+import { ProteinCalculator, type ProteinExample } from "./ProteinCalculator";
+import { BmrCalculator } from "./BmrCalculator";
+import { WaterCalculator } from "./WaterCalculator";
+import { MealBuilder } from "./MealBuilder";
+import { SavedNotice } from "./calculator-kit";
+import { ArrowIcon, Container, SectionHeading, buttonStyles } from "./ui";
 
-// Look up the calculator's example foods in the table, so their numbers
-// always match. A typo in site.ts fails the build instead of showing nothing.
-const examples: ProteinExample[] = proteinCalculator.examples.map(({ name, state, ...rest }) => {
-  const food = foods.find((f) => f.name === name && f.state === state);
-  if (!food) throw new Error(`proteinCalculator example "${name} (${state})" isn't in the foods list`);
-  return { ...food, ...rest };
-});
+/**
+ * Looks up the protein calculator's example foods in the food table, so
+ * their numbers always match. The English list names them; the other
+ * languages follow it by position. A typo fails the build.
+ */
+function proteinExamples(lang: Locale): ProteinExample[] {
+  const c = getContent(lang);
+  return en.proteinCalculator.examples.map(({ name, state }, i) => {
+    const id = en.foods.find((f) => f.name === name && f.state === state)?.id;
+    const food = c.foods.find((f) => f.id === id);
+    if (!food) throw new Error(`proteinCalculator example "${name} (${state})" isn't in the foods list`);
+    // Only the piece names ("egg", "eggs") are translated.
+    const example = c.proteinCalculator.examples[i];
+    return { ...food, ...("piece" in example ? { piece: example.piece } : {}) };
+  });
+}
 
-export const metadata: Metadata = {
-  title: macrosPage.metaTitle,
-  description: macrosPage.metaDescription,
-  alternates: { canonical: "/macros" },
-  openGraph: {
-    title: macrosPage.metaTitle,
-    description: macrosPage.metaDescription,
-    url: "/macros",
-  },
-};
-
-export default function MacrosPage() {
+/** The nutrition page (calculators and food table), in any language. */
+export function NutritionPage({ lang }: { lang: Locale }) {
+  const c = getContent(lang);
+  const { bmrCalculator, foods, macrosPage, mealBuilder, proteinCalculator, waterCalculator } = c;
+  const t = c.ui.nutrition;
   return (
     <>
-      <Navbar />
+      <Navbar c={c} lang={lang} path="/macros" />
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {/* All the tools share one set of numbers (calc-store.ts): typed once,
             used everywhere, and saved on the visitor's device. */}
         <section id="protein" className="py-16 sm:py-24">
           <Container>
-            <nav aria-label="On this page" className="mb-10 flex flex-wrap gap-2 text-sm">
-              {[
-                { href: "#protein", label: "Protein calculator" },
-                { href: "#bmr", label: "BMR & calories" },
-                { href: "#water", label: "Water" },
-                { href: "#meal", label: "Meal builder" },
-                { href: "#table", label: "Food macros" },
-              ].map((l) => (
-                <a
-                  key={l.href}
-                  href={l.href}
-                  className="rounded-full border border-line px-4 py-1.5 text-muted transition hover:border-fg hover:text-fg"
-                >
-                  {l.label}
-                </a>
-              ))}
+            <nav aria-label={t.onThisPage} className="mb-10 flex flex-wrap gap-2 text-sm">
+              {(["protein", "bmr", "water", "meal", "table"] as const)
+                .map((id) => ({ href: `#${id}`, label: t.jump[id] }))
+                .map((l) => (
+                  <a
+                    key={l.href}
+                    href={l.href}
+                    className="rounded-full border border-line px-4 py-1.5 text-muted transition hover:border-fg hover:text-fg"
+                  >
+                    {l.label}
+                  </a>
+                ))}
             </nav>
             <SavedNotice />
             <SectionHeading
@@ -65,7 +63,7 @@ export default function MacrosPage() {
             />
             <ProteinCalculator
               goals={proteinCalculator.goals}
-              examples={examples}
+              examples={proteinExamples(lang)}
               height={proteinCalculator.height}
               age={proteinCalculator.age}
             />
@@ -99,7 +97,12 @@ export default function MacrosPage() {
         <section id="meal" className="border-t border-line/60 bg-subtle py-16 sm:py-24">
           <Container>
             <SectionHeading eyebrow={mealBuilder.eyebrow} title={mealBuilder.title} intro={mealBuilder.intro} />
-            <MealBuilder protein={proteinCalculator} bmr={bmrCalculator} defaultGrams={mealBuilder.defaultGrams} />
+            <MealBuilder
+              foods={foods}
+              protein={proteinCalculator}
+              bmr={bmrCalculator}
+              defaultGrams={mealBuilder.defaultGrams}
+            />
             <p className="mt-4 text-sm text-muted">{mealBuilder.note}</p>
           </Container>
         </section>
@@ -107,7 +110,7 @@ export default function MacrosPage() {
         <section id="table" className="border-t border-line/60 py-16 sm:py-24">
           <Container>
             <SectionHeading eyebrow={macrosPage.eyebrow} title={macrosPage.title} intro={macrosPage.intro} />
-            <MacroTable foods={foods} defaultGrams={mealBuilder.defaultGrams} />
+            <MacroTable foods={foods} categoryNames={c.categories} defaultGrams={mealBuilder.defaultGrams} />
             <p className="mt-4 text-sm text-muted">{macrosPage.note}</p>
 
             <div
@@ -118,7 +121,7 @@ export default function MacrosPage() {
                 <h2 className="font-display text-2xl font-semibold uppercase">{macrosPage.cta.title}</h2>
                 <p className="mt-2 max-w-xl text-muted">{macrosPage.cta.body}</p>
               </div>
-              <Link href="/#contact" className={`${buttonStyles.primary} shrink-0`}>
+              <Link href={localeHref(lang, "/#contact")} className={`${buttonStyles.primary} shrink-0`}>
                 {macrosPage.cta.label}
                 <ArrowIcon />
               </Link>
@@ -126,7 +129,7 @@ export default function MacrosPage() {
           </Container>
         </section>
       </main>
-      <Footer />
+      <Footer c={c} lang={lang} path="/macros" />
     </>
   );
 }

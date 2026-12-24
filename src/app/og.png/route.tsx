@@ -6,7 +6,7 @@ import { ogImage } from "../og";
 
 // Colours match src/app/globals.css.
 // The picture shown when the site is shared on WhatsApp, Instagram, LinkedIn
-// and so on (linked from the metadata in layout.tsx). It's built once at
+// and so on (linked from the metadata in seo.ts). It's built once at
 // build time from the text in site.ts and the coach photo, so it updates by
 // itself when either changes. It's a route named og.png, rather than the
 // opengraph-image convention, so static hosts get a file ending in .png and

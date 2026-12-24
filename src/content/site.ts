@@ -88,6 +88,8 @@ export const steps = [
 ];
 
 export type Program = {
+  // Fixed id, used by the plan quiz's scoring in every language.
+  id: string;
   name: string;
   price: string;
   period: string;
@@ -99,6 +101,7 @@ export type Program = {
 // Prices in rupees per month. Change them any time.
 export const programs: Program[] = [
   {
+    id: "starter",
     name: "Starter Plan",
     price: "₹2,499",
     period: "per month",
@@ -111,6 +114,7 @@ export const programs: Program[] = [
     ],
   },
   {
+    id: "coaching",
     name: "Online Coaching",
     price: "₹4,999",
     period: "per month",
@@ -124,6 +128,7 @@ export const programs: Program[] = [
     featured: true,
   },
   {
+    id: "live",
     name: "1:1 Live Sessions",
     price: "₹11,999",
     period: "per month",
@@ -138,7 +143,7 @@ export const programs: Program[] = [
 ];
 
 // The "find your plan" quiz under Programs. Each answer gives points to
-// plans (by their exact name above); the plan with the most points is
+// plans (by their id above: starter, coaching, live); the plan with the most points is
 // suggested. A budget answer rules out plans that cost more than `maxBudget`
 // rupees a month. Ties go to the "Most popular" plan.
 export type QuizOption = { label: string; points?: Record<string, number>; maxBudget?: number };
@@ -148,32 +153,32 @@ const quizQuestions: { question: string; options: QuizOption[] }[] = [
     options: [
       { label: "Lose fat" },
       { label: "Build muscle and strength" },
-      { label: "Fix posture or back pain", points: { "Online Coaching": 1 } },
+      { label: "Fix posture or back pain", points: { coaching: 1 } },
       { label: "Get fitter and healthier" },
     ],
   },
   {
     question: "How much have you trained before?",
     options: [
-      { label: "I'm new to training", points: { "Online Coaching": 1, "1:1 Live Sessions": 1 } },
-      { label: "On and off", points: { "Online Coaching": 1 } },
-      { label: "I train regularly", points: { "Starter Plan": 1 } },
+      { label: "I'm new to training", points: { coaching: 1, live: 1 } },
+      { label: "On and off", points: { coaching: 1 } },
+      { label: "I train regularly", points: { starter: 1 } },
     ],
   },
   {
     question: "How much help do you want from me?",
     options: [
-      { label: "Just a good plan to follow", points: { "Starter Plan": 3 } },
-      { label: "Weekly check-ins and feedback on my form", points: { "Online Coaching": 3 } },
-      { label: "Train live with me on video calls", points: { "1:1 Live Sessions": 3 } },
+      { label: "Just a good plan to follow", points: { starter: 3 } },
+      { label: "Weekly check-ins and feedback on my form", points: { coaching: 3 } },
+      { label: "Train live with me on video calls", points: { live: 3 } },
     ],
   },
   {
     question: "What keeps you consistent?",
     options: [
-      { label: "I stick to a plan on my own", points: { "Starter Plan": 2 } },
-      { label: "Someone checking in on me", points: { "Online Coaching": 2 } },
-      { label: "Someone training alongside me", points: { "1:1 Live Sessions": 2 } },
+      { label: "I stick to a plan on my own", points: { starter: 2 } },
+      { label: "Someone checking in on me", points: { coaching: 2 } },
+      { label: "Someone training alongside me", points: { live: 2 } },
     ],
   },
   {
@@ -215,6 +220,9 @@ export type Testimonial = {
 export const testimonials: Testimonial[] = [];
 
 export type Food = {
+  // Fixed id for saved meal plans and share links, made from the English
+  // name and state (so it stays the same in every language).
+  id: string;
   name: string;
   // Shown under the name: raw, cooked, dry and so on. Matters a lot:
   // 100 g of dry rice is about 3 times the calories of 100 g cooked.
@@ -231,16 +239,40 @@ export type Food = {
 // of Nutrition's Indian food tables, and soya chunks from a typical pack
 // label. Brands and recipes differ, so packaged foods should follow their
 // label. Add, remove or edit rows freely.
-export const foods: Food[] = [
+const foodRows: Omit<Food, "id">[] = [
   // Protein
   { name: "Chicken breast", state: "raw, skinless", category: "Protein", kcal: 120, protein: 22.5, carbs: 0, fat: 2.6 },
-  { name: "Chicken breast", state: "cooked, skinless", category: "Protein", kcal: 165, protein: 31, carbs: 0, fat: 3.6 },
+  {
+    name: "Chicken breast",
+    state: "cooked, skinless",
+    category: "Protein",
+    kcal: 165,
+    protein: 31,
+    carbs: 0,
+    fat: 3.6,
+  },
   { name: "Chicken thigh", state: "raw, skinless", category: "Protein", kcal: 121, protein: 19.7, carbs: 0, fat: 4.1 },
   { name: "Mutton (goat meat)", state: "raw", category: "Protein", kcal: 109, protein: 20.6, carbs: 0, fat: 2.3 },
   { name: "Prawns", state: "raw", category: "Protein", kcal: 85, protein: 20.1, carbs: 0, fat: 0.5 },
   { name: "Salmon", state: "raw, farmed", category: "Protein", kcal: 208, protein: 20.4, carbs: 0, fat: 13.4 },
-  { name: "Tuna", state: "canned in water, drained", category: "Protein", kcal: 116, protein: 25.5, carbs: 0, fat: 0.8 },
-  { name: "Whole egg", state: "raw (about 2 eggs)", category: "Protein", kcal: 143, protein: 12.6, carbs: 0.7, fat: 9.5 },
+  {
+    name: "Tuna",
+    state: "canned in water, drained",
+    category: "Protein",
+    kcal: 116,
+    protein: 25.5,
+    carbs: 0,
+    fat: 0.8,
+  },
+  {
+    name: "Whole egg",
+    state: "raw (about 2 eggs)",
+    category: "Protein",
+    kcal: 143,
+    protein: 12.6,
+    carbs: 0.7,
+    fat: 9.5,
+  },
   { name: "Egg white", state: "raw", category: "Protein", kcal: 52, protein: 10.9, carbs: 0.7, fat: 0.2 },
   { name: "Soya chunks", state: "dry", category: "Protein", kcal: 345, protein: 52, carbs: 33, fat: 0.5 },
   { name: "Tofu", state: "regular", category: "Protein", kcal: 76, protein: 8.1, carbs: 1.9, fat: 4.8 },
@@ -262,18 +294,82 @@ export const foods: Food[] = [
   { name: "Masoor dal", state: "cooked", category: "Dals & beans", kcal: 116, protein: 9, carbs: 20.1, fat: 0.4 },
   { name: "Urad dal", state: "dry", category: "Dals & beans", kcal: 341, protein: 25.2, carbs: 59, fat: 1.6 },
   { name: "Chana (chickpeas)", state: "dry", category: "Dals & beans", kcal: 378, protein: 20.5, carbs: 62.9, fat: 6 },
-  { name: "Chana (chickpeas)", state: "cooked", category: "Dals & beans", kcal: 164, protein: 8.9, carbs: 27.4, fat: 2.6 },
-  { name: "Rajma (kidney beans)", state: "dry", category: "Dals & beans", kcal: 333, protein: 23.6, carbs: 60, fat: 0.8 },
-  { name: "Rajma (kidney beans)", state: "cooked", category: "Dals & beans", kcal: 127, protein: 8.7, carbs: 22.8, fat: 0.5 },
+  {
+    name: "Chana (chickpeas)",
+    state: "cooked",
+    category: "Dals & beans",
+    kcal: 164,
+    protein: 8.9,
+    carbs: 27.4,
+    fat: 2.6,
+  },
+  {
+    name: "Rajma (kidney beans)",
+    state: "dry",
+    category: "Dals & beans",
+    kcal: 333,
+    protein: 23.6,
+    carbs: 60,
+    fat: 0.8,
+  },
+  {
+    name: "Rajma (kidney beans)",
+    state: "cooked",
+    category: "Dals & beans",
+    kcal: 127,
+    protein: 8.7,
+    carbs: 22.8,
+    fat: 0.5,
+  },
   { name: "Soybeans", state: "dry", category: "Dals & beans", kcal: 446, protein: 36.5, carbs: 30.2, fat: 19.9 },
   // Grains and starches
-  { name: "White rice", state: "cooked", category: "Grains & starches", kcal: 130, protein: 2.7, carbs: 28.2, fat: 0.3 },
+  {
+    name: "White rice",
+    state: "cooked",
+    category: "Grains & starches",
+    kcal: 130,
+    protein: 2.7,
+    carbs: 28.2,
+    fat: 0.3,
+  },
   { name: "White rice", state: "dry", category: "Grains & starches", kcal: 365, protein: 7.1, carbs: 80, fat: 0.7 },
   { name: "Brown rice", state: "cooked", category: "Grains & starches", kcal: 111, protein: 2.6, carbs: 23, fat: 0.9 },
-  { name: "Whole wheat flour (atta)", state: "dry", category: "Grains & starches", kcal: 340, protein: 13.2, carbs: 72, fat: 2.5 },
-  { name: "Whole wheat bread", state: "", category: "Grains & starches", kcal: 247, protein: 13, carbs: 41.3, fat: 3.4 },
-  { name: "Rava (semolina)", state: "dry", category: "Grains & starches", kcal: 360, protein: 12.7, carbs: 72.8, fat: 1.1 },
-  { name: "Poha (flattened rice)", state: "dry", category: "Grains & starches", kcal: 346, protein: 6.6, carbs: 77.3, fat: 1.2 },
+  {
+    name: "Whole wheat flour (atta)",
+    state: "dry",
+    category: "Grains & starches",
+    kcal: 340,
+    protein: 13.2,
+    carbs: 72,
+    fat: 2.5,
+  },
+  {
+    name: "Whole wheat bread",
+    state: "",
+    category: "Grains & starches",
+    kcal: 247,
+    protein: 13,
+    carbs: 41.3,
+    fat: 3.4,
+  },
+  {
+    name: "Rava (semolina)",
+    state: "dry",
+    category: "Grains & starches",
+    kcal: 360,
+    protein: 12.7,
+    carbs: 72.8,
+    fat: 1.1,
+  },
+  {
+    name: "Poha (flattened rice)",
+    state: "dry",
+    category: "Grains & starches",
+    kcal: 346,
+    protein: 6.6,
+    carbs: 77.3,
+    fat: 1.2,
+  },
   { name: "Ragi flour", state: "dry", category: "Grains & starches", kcal: 328, protein: 7.3, carbs: 72, fat: 1.3 },
   { name: "Rolled oats", state: "dry", category: "Grains & starches", kcal: 379, protein: 13.2, carbs: 67.7, fat: 6.5 },
   { name: "Quinoa", state: "cooked", category: "Grains & starches", kcal: 120, protein: 4.4, carbs: 21.3, fat: 1.9 },
@@ -314,6 +410,14 @@ export const foods: Food[] = [
   { name: "Honey", state: "", category: "Sweeteners", kcal: 304, protein: 0.3, carbs: 82.4, fat: 0 },
 ];
 
+export const foods: Food[] = foodRows.map((f) => ({
+  ...f,
+  id: `${f.name} ${f.state}`
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, ""),
+}));
+
 export type ProteinGoal = {
   label: string;
   // Grams of protein per kg of body weight per day.
@@ -327,7 +431,8 @@ export type ProteinGoal = {
 export const proteinCalculator = {
   eyebrow: "Protein calculator",
   title: "How much protein do you need?",
-  intro: "Enter your weight and goal (and your height and age, if you like) to get a daily target, split across your meals, with what one meal's worth looks like in real food.",
+  intro:
+    "Enter your weight and goal (and your height and age, if you like) to get a daily target, split across your meals, with what one meal's worth looks like in real food.",
   goals: [
     { label: "Lose fat and keep muscle", min: 1.8, max: 2.2 },
     { label: "Build muscle", min: 1.6, max: 2.2 },
@@ -431,17 +536,6 @@ export const mealBuilder = {
   note: "Weigh food the way it's listed: cooked rice and dal weigh far more than raw. Oil and ghee used in cooking count too, so add them.",
 };
 
-// The buttons under each calculator result. "Send" opens WhatsApp with
-// the results typed out; {tool} becomes the calculator's name.
-export const resultsShare = {
-  intro: "Hi Coach Rakshith! I used the {tool} on your website:",
-  linkLabel: "My numbers",
-  outro: "Can you help me with a plan?",
-  sendLabel: "Send to Coach Rakshith",
-  shareLabel: "Share link",
-  copiedLabel: "Link copied",
-};
-
 // The /macros page.
 export const macrosPage = {
   metaTitle: "Protein, BMR and water calculators, food macros per 100 g",
@@ -498,6 +592,3 @@ export const contactSection = {
     "Something else",
   ],
 };
-
-// Menu links, without "Results" while there are no client stories.
-export const menu = nav.filter((item) => item.href !== "/#results" || testimonials.length > 0);

@@ -6,13 +6,15 @@ import {
   ResultActions,
   chip,
   chipState,
-  rangeError,
   readField,
   updateCalc,
   useCalc,
   useCountUp,
 } from "./calculator-kit";
 import type { CalcState } from "./calc-store";
+import { fill } from "@/content/i18n";
+import { Rich } from "./ui";
+import { useUi } from "./UiProvider";
 import type { Food, ProteinGoal } from "@/content/site";
 
 export type ProteinExample = Food & {
@@ -107,13 +109,16 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
   } = computeProtein(s, { goals, height, age });
   const lowShown = useCountUp(low);
   const highShown = useCountUp(high);
+  const ui = useUi();
+  const t = ui.protein;
+  const range = low === high ? String(low) : `${low}–${high}`;
 
   return (
     <div data-reveal className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
       {/* Inputs */}
       <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8">
         <NumberField
-          label="Your weight"
+          label={ui.calc.yourWeight}
           unit="kg"
           value={s.weight}
           onChange={(v) => updateCalc({ weight: v })}
@@ -121,12 +126,12 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
           step="0.5"
           limits={LIMITS.weight}
           hint=""
-          error={weight.state === "invalid" ? rangeError("a weight", "kg", LIMITS.weight) : ""}
+          error={weight.state === "invalid" ? fill(ui.calc.weightError, LIMITS.weight) : ""}
         />
 
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <NumberField
-            label="Height"
+            label={ui.calc.height}
             unit="cm"
             value={s.height}
             onChange={(v) => updateCalc({ height: v })}
@@ -134,23 +139,23 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
             step="1"
             limits={LIMITS.height}
             hint={height.hint}
-            error={heightCm.state === "invalid" ? rangeError("a height", "cm", LIMITS.height) : ""}
+            error={heightCm.state === "invalid" ? fill(ui.calc.heightError, LIMITS.height) : ""}
           />
           <NumberField
-            label="Age"
-            unit="years"
+            label={ui.calc.age}
+            unit={ui.calc.years}
             value={s.age}
             onChange={(v) => updateCalc({ age: v })}
             placeholder="30"
             step="1"
             limits={LIMITS.age}
             hint={age.hint}
-            error={years.state === "invalid" ? rangeError("an age", "years", LIMITS.age) : ""}
+            error={years.state === "invalid" ? fill(ui.calc.ageError, LIMITS.age) : ""}
           />
         </div>
 
         <fieldset className="mt-6">
-          <legend className="text-sm font-medium">Your goal</legend>
+          <legend className="text-sm font-medium">{t.goal}</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {goals.map((g, i) => (
               <button
@@ -167,7 +172,7 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
         </fieldset>
 
         <fieldset className="mt-6">
-          <legend className="text-sm font-medium">Meals a day</legend>
+          <legend className="text-sm font-medium">{t.meals}</legend>
           <div className="mt-2 flex gap-2">
             {MEAL_OPTIONS.map((n) => (
               <button
@@ -188,23 +193,26 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
       <div className="rounded-3xl border border-accent/25 bg-accent/[0.05] p-6 sm:p-8" aria-live="polite">
         {ready ? (
           <>
-            <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">Your daily target</p>
+            <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">{t.result}</p>
             <p className="mt-2 font-display text-5xl font-bold sm:text-6xl">
               {low === high ? lowShown : `${lowShown}–${highShown}`} g
             </p>
             <p className="mt-2 text-muted">
-              protein a day ({perKgMin}–{perKgMax} g per kg{raisedForAge ? `, raised for age ${age.olderFrom}+` : ""}).
-              That&apos;s about <span className="font-semibold text-fg">{perMeal} g per meal</span> over {meals} meals.
+              {fill(t.perDay, {
+                min: perKgMin,
+                max: perKgMax,
+                age: raisedForAge ? fill(t.raisedForAge, { age: age.olderFrom }) : "",
+              })}{" "}
+              <Rich text={fill(t.perMeal, { g: perMeal, meals })} />
             </p>
             {adjusted ? (
               <p className="mt-3 rounded-xl border border-line bg-canvas px-4 py-3 text-sm text-muted">
-                Based on <span className="font-semibold text-fg">{basisKg} kg</span>, a healthy weight for your height,
-                not your current {weight.value} kg. Protein needs follow muscle, not body fat.
+                <Rich text={fill(t.adjusted, { basis: basisKg, weight: weight.value })} />
               </p>
             ) : null}
 
             <h3 className="mt-8 text-sm font-semibold tracking-wider text-muted uppercase">
-              One meal&apos;s worth ({perMeal} g protein) is about
+              {fill(t.examples, { g: perMeal })}
             </h3>
             <ul className="mt-3 divide-y divide-line border-y border-line">
               {examples.map((f) => {
@@ -213,10 +221,7 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
                 const grams = f.piece ? pieces * f.piece.grams : Math.max(5, roundTo(exact, 5));
                 const kcal = roundTo((grams * f.kcal) / 100, 5);
                 return (
-                  <li
-                    key={`${f.name}|${f.state}`}
-                    className="flex items-center justify-between gap-4 py-2.5 sm:items-baseline"
-                  >
+                  <li key={f.id} className="flex items-center justify-between gap-4 py-2.5 sm:items-baseline">
                     <span>
                       {f.name}{" "}
                       <span className="block text-sm text-muted sm:inline">{f.state.replace(/\s*\(.*\)$/, "")}</span>
@@ -231,33 +236,29 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
                 );
               })}
             </ul>
-            <p className="mt-3 text-sm text-muted">Mix and match: half a portion of two foods works just as well.</p>
+            <p className="mt-3 text-sm text-muted">{t.mixMatch}</p>
             <ResultActions
-              tool="protein calculator"
+              tool={t.tool}
               hash="protein"
               lines={[
                 [
-                  `Weight ${weight.value} kg`,
-                  heightCm.state === "ok" && `height ${heightCm.value} cm`,
-                  years.state === "ok" && `age ${years.value}`,
+                  fill(t.messageStats, { weight: weight.value }),
+                  heightCm.state === "ok" && fill(t.messageHeight, { v: heightCm.value }),
+                  years.state === "ok" && fill(t.messageAge, { v: years.value }),
                 ]
                   .filter(Boolean)
                   .join(", "),
-                `Goal: ${goal.label}`,
-                `Protein target: ${low === high ? low : `${low}–${high}`} g a day, about ${perMeal} g per meal over ${meals} meals`,
+                fill(t.messageGoal, { v: goal.label }),
+                fill(t.messageTarget, { range, g: perMeal, meals }),
               ]}
             />
           </>
         ) : (
           <div className="flex h-full min-h-48 flex-col justify-center">
-            <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">Your daily target</p>
+            <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">{t.result}</p>
             <p className="mt-2 font-display text-5xl font-bold text-muted/50 sm:text-6xl">— g</p>
             <p className="mt-2 text-muted">
-              {underAge
-                ? age.underAgeMessage
-                : weight.state === "ok"
-                  ? "Check the fields marked in red."
-                  : "Enter your weight to see your protein target."}
+              {underAge ? age.underAgeMessage : weight.state === "ok" ? ui.calc.checkRed : t.enterWeight}
             </p>
           </div>
         )}

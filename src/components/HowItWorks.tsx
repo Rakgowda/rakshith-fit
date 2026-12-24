@@ -1,15 +1,12 @@
-import { steps } from "@/content/site";
+import type { Content } from "@/content/i18n";
 import { Container, SectionHeading, revealDelay } from "./ui";
 
-export function HowItWorks() {
+export function HowItWorks({ c }: { c: Content }) {
+  const { steps } = c;
   return (
     <section id="how-it-works" className="bg-subtle py-20 sm:py-28">
       <Container>
-        <SectionHeading
-          eyebrow="How it works"
-          title="Coaching that fits in your phone"
-          intro="No commute to a studio and no fixed slots. You train when it suits you, and I stay with you all week."
-        />
+        <SectionHeading eyebrow={c.ui.howItWorks.eyebrow} title={c.ui.howItWorks.title} intro={c.ui.howItWorks.intro} />
         <ol className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, i) => (
             <li

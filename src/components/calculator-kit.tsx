@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { resultsShare, site } from "@/content/site";
+import { site } from "@/content/site";
+import { fill } from "@/content/i18n";
+import { useUi } from "./UiProvider";
 import { DEFAULTS, clearCalc, toSearch, useCalc } from "./calc-store";
 import { ChatIcon, LinkIcon, buttonStyles } from "./ui";
 
@@ -12,9 +14,6 @@ export const LIMITS = {
   height: { min: 120, max: 230 },
   age: { min: 10, max: 110 },
 };
-
-export const rangeError = (name: string, unit: string, { min, max }: { min: number; max: number }) =>
-  `Enter ${name} between ${min} and ${max} ${unit}.`;
 
 export const chip = "rounded-full border px-4 py-2 text-sm transition";
 export const chipState = (on: boolean) =>
@@ -28,18 +27,19 @@ export { useCalc, updateCalc } from "./calc-store";
  */
 export function ResultActions({ tool, lines, hash }: { tool: string; lines: string[]; hash: string }) {
   const s = useCalc();
+  const t = useUi().calc;
   const [status, setStatus] = useState<"" | "copied">("");
   // Results only show after the page has loaded in the browser, so the
   // address is always available here.
   const link = typeof window === "undefined" ? "" : `${location.origin}${location.pathname}?${toSearch(s)}#${hash}`;
   const text = [
-    resultsShare.intro.replace("{tool}", tool),
+    fill(t.messageIntro, { tool }),
     "",
     ...lines.map((l) => `• ${l}`),
     "",
-    `${resultsShare.linkLabel}: ${link}`,
+    fill(t.messageLink, { link }),
     "",
-    resultsShare.outro,
+    t.messageOutro,
   ].join("\n");
   const whatsappUrl = `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(text)}`;
 
@@ -47,7 +47,7 @@ export function ResultActions({ tool, lines, hash }: { tool: string; lines: stri
     // Phones get the system share sheet (WhatsApp, Instagram, Messages...).
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       try {
-        await navigator.share({ title: `My ${tool} results`, url: link });
+        await navigator.share({ title: fill(t.shareTitle, { tool }), url: link });
         return;
       } catch (e) {
         if ((e as Error).name === "AbortError") return;
@@ -58,7 +58,7 @@ export function ResultActions({ tool, lines, hash }: { tool: string; lines: stri
       setStatus("copied");
       setTimeout(() => setStatus(""), 2500);
     } catch {
-      window.prompt("Copy this link:", link);
+      window.prompt(t.copyPrompt, link);
     }
   }
 
@@ -66,14 +66,14 @@ export function ResultActions({ tool, lines, hash }: { tool: string; lines: stri
     <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
       <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={buttonStyles.primary}>
         <ChatIcon />
-        {resultsShare.sendLabel}
+        {t.send}
       </a>
       <button type="button" onClick={share} className={buttonStyles.secondary}>
         <LinkIcon />
-        {status === "copied" ? resultsShare.copiedLabel : resultsShare.shareLabel}
+        {status === "copied" ? t.copied : t.share}
       </button>
       <span className="sr-only" role="status">
-        {status === "copied" ? resultsShare.copiedLabel : ""}
+        {status === "copied" ? t.copied : ""}
       </span>
     </div>
   );
@@ -176,16 +176,17 @@ export function NumberField({
 /** Tells returning visitors their numbers are kept, with a way to clear them. */
 export function SavedNotice() {
   const s = useCalc();
+  const t = useUi().calc;
   if (s === DEFAULTS) return null;
   return (
     <p className="mb-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted" role="status">
-      <span>Your numbers are saved on this device only, so they&apos;re here next time.</span>
+      <span>{t.saved}</span>
       <button
         type="button"
         onClick={clearCalc}
         className="font-medium text-fg underline underline-offset-4 hover:text-accent"
       >
-        Clear my numbers
+        {t.clear}
       </button>
     </p>
   );

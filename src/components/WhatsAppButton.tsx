@@ -10,7 +10,7 @@ import { ChatIcon } from "./ui";
  * footer is on screen (they have their own WhatsApp links) and while someone
  * is typing, so it never covers a field.
  */
-export function WhatsAppButton({ whatsapp, message }: { whatsapp: string; message: string }) {
+export function WhatsAppButton({ whatsapp, message, label }: { whatsapp: string; message: string; label: string }) {
   const [covered, setCovered] = useState(false);
   const [typing, setTyping] = useState(false);
   // The layout stays mounted between pages, so look for the new page's
@@ -47,7 +47,7 @@ export function WhatsAppButton({ whatsapp, message }: { whatsapp: string; messag
       href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat with Coach Rakshith on WhatsApp"
+      aria-label={label}
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
       className={`fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full bg-accent text-canvas shadow-[0_10px_30px_-8px_rgb(0_0_0/0.45)] transition duration-300 hover:scale-105 lg:hidden ${
