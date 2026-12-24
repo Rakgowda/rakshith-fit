@@ -126,7 +126,7 @@ export function ContactForm({ whatsapp, goals, plans }: Props) {
     "mt-2 block h-12 w-full rounded-xl border border-line bg-canvas px-4 text-base leading-6 font-normal text-fg placeholder:text-muted/60 focus:border-fg focus:outline-none";
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-3xl border border-line bg-surface p-6 sm:p-8">
+    <form onSubmit={handleSubmit} data-reveal className="rounded-3xl border border-line bg-surface p-6 sm:p-8">
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block text-sm font-medium">
           Your name

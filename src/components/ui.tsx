@@ -1,4 +1,8 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+
+/** Staggers scroll reveals in a row: the nth item waits n × step ms. */
+export const revealDelay = (index: number, step = 90) =>
+  ({ "--reveal-delay": `${index * step}ms` }) as CSSProperties;
 
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-6xl px-5 sm:px-8 ${className}`}>{children}</div>;
@@ -19,7 +23,7 @@ export function SectionHeading({
   as?: "h1" | "h2";
 }) {
   return (
-    <div className={`max-w-2xl ${center ? "mx-auto text-center" : ""}`}>
+    <div data-reveal className={`max-w-2xl ${center ? "mx-auto text-center" : ""}`}>
       <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">{eyebrow}</p>
       <Heading className="mt-3 font-display text-3xl leading-tight font-semibold tracking-tight uppercase sm:text-5xl">
         {title}
@@ -30,7 +34,7 @@ export function SectionHeading({
 }
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg";
+  "group inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold transition duration-200 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg";
 
 export const buttonStyles = {
   primary: `${base} bg-fg text-canvas hover:bg-accent`,
@@ -52,6 +56,15 @@ export function InstagramIcon({ className = "" }: { className?: string }) {
       <circle cx="12" cy="12" r="4.2" />
       <circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none" />
     </svg>
+  );
+}
+
+/** "→" that nudges forward when its button is hovered. */
+export function ArrowIcon() {
+  return (
+    <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
+      →
+    </span>
   );
 }
 

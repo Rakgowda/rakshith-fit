@@ -1,5 +1,5 @@
 import { testimonials } from "@/content/site";
-import { Container, SectionHeading } from "./ui";
+import { Container, SectionHeading, revealDelay } from "./ui";
 
 export function Testimonials() {
   return (
@@ -12,7 +12,7 @@ export function Testimonials() {
         />
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {testimonials.map((t, i) => (
-            <figure key={i} className="flex flex-col rounded-3xl border border-line bg-surface p-7">
+            <figure key={i} data-reveal style={revealDelay(i, 120)} className="flex flex-col rounded-3xl border border-line bg-surface p-7">
               {t.placeholder ? (
                 <span className="mb-4 self-start rounded-full border border-dashed border-muted/60 px-2.5 py-0.5 text-xs text-muted">
                   Sample: replace with a real story

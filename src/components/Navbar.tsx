@@ -14,7 +14,11 @@ export function Navbar() {
 
         <nav aria-label="Main" className="hidden items-center gap-7 whitespace-nowrap lg:flex">
           {menu.map((item) => (
-            <Link key={item.href} href={item.href} className="text-sm text-muted transition hover:text-fg">
+            <Link
+              key={item.href}
+              href={item.href}
+              className="relative text-sm text-muted transition hover:text-fg after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-fg after:transition-transform after:duration-300 hover:after:scale-x-100"
+            >
               {item.label}
             </Link>
           ))}

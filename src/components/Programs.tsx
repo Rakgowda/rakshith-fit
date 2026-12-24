@@ -1,5 +1,5 @@
 import { programs } from "@/content/site";
-import { Container, SectionHeading, CheckIcon, buttonStyles } from "./ui";
+import { Container, SectionHeading, CheckIcon, buttonStyles, revealDelay } from "./ui";
 
 export function Programs() {
   return (
@@ -12,10 +12,12 @@ export function Programs() {
           intro="Every plan starts with a free consult call, so you can ask anything before you commit."
         />
         <div className="mt-14 grid gap-6 lg:grid-cols-3">
-          {programs.map((p) => (
+          {programs.map((p, i) => (
             <article
               key={p.name}
-              className={`relative flex flex-col rounded-3xl border p-8 ${
+              data-reveal
+              style={revealDelay(i, 120)}
+              className={`relative flex flex-col rounded-3xl border p-8 transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_50px_-24px_rgb(0_0_0/0.3)] ${
                 p.featured ? "border-fg bg-surface shadow-[0_16px_40px_-20px_rgb(0_0_0/0.25)]" : "border-line bg-surface"
               }`}
             >

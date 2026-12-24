@@ -8,7 +8,7 @@ export function Contact() {
       <Container className="grid gap-12 lg:grid-cols-2">
         <div>
           <SectionHeading eyebrow="Get started" title={contactSection.title} intro={contactSection.subtitle} />
-          <div className="mt-10 space-y-4 text-muted">
+          <div data-reveal className="mt-10 space-y-4 text-muted">
             <p>
               Prefer email?{" "}
               <a href={`mailto:${site.contact.email}`} className="text-fg underline decoration-accent underline-offset-4">

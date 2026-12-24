@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Food, ProteinGoal } from "@/content/site";
 
 export type ProteinExample = Food & {
@@ -29,6 +29,37 @@ const LIMITS = {
 const MEAL_OPTIONS = [3, 4, 5];
 
 const roundTo = (n: number, step: number) => Math.round(n / step) * step;
+
+/**
+ * Counts smoothly from the last value shown to `target` when it changes,
+ * or jumps straight there for people who prefer reduced motion.
+ */
+function useCountUp(target: number, duration = 450) {
+  const [shown, setShown] = useState(target);
+  const from = useRef(target);
+  useEffect(() => {
+    const start = from.current;
+    if (start === target) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      from.current = target;
+      setShown(target);
+      return;
+    }
+    let frame = 0;
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const p = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const value = Math.round(start + (target - start) * eased);
+      from.current = value;
+      setShown(value);
+      if (p < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [target, duration]);
+  return shown;
+}
 
 /** Reads a number field: empty, a valid number in range, or out of range. */
 function readField(raw: string, { min, max }: { min: number; max: number }) {
@@ -129,6 +160,8 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
   const low = ready ? Math.round(basisKg * perKgMin) : 0;
   const high = ready ? Math.round(basisKg * perKgMax) : 0;
   const perMeal = ready ? Math.max(5, roundTo((low + high) / 2 / meals, 5)) : 0;
+  const lowShown = useCountUp(low);
+  const highShown = useCountUp(high);
 
   const chip = "rounded-full border px-4 py-2 text-sm transition";
   const chipState = (on: boolean) =>
@@ -137,7 +170,7 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
     `Enter ${name} between ${min} and ${max} ${unit}.`;
 
   return (
-    <div className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+    <div data-reveal className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
       {/* Inputs */}
       <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8">
         <NumberField
@@ -218,7 +251,7 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
           <>
             <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">Your daily target</p>
             <p className="mt-2 font-display text-5xl font-bold sm:text-6xl">
-              {low === high ? low : `${low}–${high}`} g
+              {low === high ? lowShown : `${lowShown}–${highShown}`} g
             </p>
             <p className="mt-2 text-muted">
               protein a day ({perKgMin}–{perKgMax} g per kg{raisedForAge ? `, raised for age ${age.olderFrom}+` : ""}).

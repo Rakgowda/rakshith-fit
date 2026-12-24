@@ -4,7 +4,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { MacroTable } from "@/components/MacroTable";
 import { ProteinCalculator, type ProteinExample } from "@/components/ProteinCalculator";
-import { Container, SectionHeading, buttonStyles } from "@/components/ui";
+import { ArrowIcon, Container, SectionHeading, buttonStyles } from "@/components/ui";
 import { foods, macrosPage, proteinCalculator } from "@/content/site";
 
 // Look up the calculator's example foods in the table, so their numbers
@@ -51,14 +51,14 @@ export default function MacrosPage() {
             <MacroTable foods={foods} />
             <p className="mt-4 text-sm text-muted">{macrosPage.note}</p>
 
-            <div className="mt-16 flex flex-col gap-6 rounded-3xl border border-line bg-surface p-8 sm:flex-row sm:items-center sm:justify-between">
+            <div data-reveal className="mt-16 flex flex-col gap-6 rounded-3xl border border-line bg-surface p-8 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="font-display text-2xl font-semibold uppercase">{macrosPage.cta.title}</h2>
                 <p className="mt-2 max-w-xl text-muted">{macrosPage.cta.body}</p>
               </div>
               <Link href="/#contact" className={`${buttonStyles.primary} shrink-0`}>
                 {macrosPage.cta.label}
-                <span aria-hidden="true">→</span>
+                <ArrowIcon />
               </Link>
             </div>
           </Container>

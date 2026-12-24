@@ -1,31 +1,53 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import { hero, site } from "@/content/site";
 import coachPhoto from "@/assets/coach.jpg";
-import { Container, CheckIcon, buttonStyles } from "./ui";
+import { ArrowIcon, Container, CheckIcon, buttonStyles } from "./ui";
+
+// Load-in sequence: each piece rises in a little after the one before.
+const RISE = "motion-safe:animate-rise";
+const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
 
 export function Hero() {
+  const words = hero.title.split(" ");
+  const afterTitle = 150 + words.length * 60;
   return (
     <section id="top" className="relative overflow-hidden">
       <Container className="relative grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-[1.15fr_0.85fr]">
         <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-sm text-muted">
+          <p
+            style={delay(0)}
+            className={`${RISE} inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-sm text-muted`}
+          >
             <span className="size-2 rounded-full bg-accent" />
             {hero.eyebrow} · {site.coachName}
           </p>
           <h1 className="mt-6 font-display text-5xl leading-[1.02] font-bold tracking-tight uppercase sm:text-7xl">
-            {hero.title}
+            {words.map((word, i) => (
+              <Fragment key={i}>
+                <span style={delay(150 + i * 60)} className={`${RISE} inline-block`}>
+                  {word}
+                </span>
+                {i < words.length - 1 ? " " : null}
+              </Fragment>
+            ))}
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-muted sm:text-xl">{hero.subtitle}</p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <p style={delay(afterTitle)} className={`${RISE} mt-6 max-w-xl text-lg text-muted sm:text-xl`}>
+            {hero.subtitle}
+          </p>
+          <div style={delay(afterTitle + 120)} className={`${RISE} mt-9 flex flex-col gap-3 sm:flex-row`}>
             <a href={hero.primaryCta.href} className={buttonStyles.primary}>
               {hero.primaryCta.label}
-              <span aria-hidden="true">→</span>
+              <ArrowIcon />
             </a>
             <a href={hero.secondaryCta.href} className={buttonStyles.secondary}>
               {hero.secondaryCta.label}
             </a>
           </div>
-          <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted">
+          <ul
+            style={delay(afterTitle + 240)}
+            className={`${RISE} mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted`}
+          >
             {hero.highlights.map((h) => (
               <li key={h} className="flex items-center gap-2">
                 <CheckIcon className="text-accent" />
@@ -36,7 +58,7 @@ export function Hero() {
         </div>
 
         {/* Coach photo: replace src/assets/coach.jpg to change it. */}
-        <div className="relative mx-auto w-full max-w-sm lg:max-w-none">
+        <div style={delay(300)} className={`${RISE} relative mx-auto w-full max-w-sm lg:max-w-none`}>
           <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-line bg-surface">
             <Image
               src={coachPhoto}
@@ -48,7 +70,7 @@ export function Hero() {
               className="object-cover"
             />
           </div>
-          <div className="absolute -bottom-5 -left-4 rounded-2xl border border-line bg-surface/95 p-4 shadow-[0_12px_30px_-12px_rgb(0_0_0/0.2)] backdrop-blur sm:-left-8">
+          <div className="absolute -bottom-5 -left-4 rounded-2xl motion-safe:animate-float border border-line bg-surface/95 p-4 shadow-[0_12px_30px_-12px_rgb(0_0_0/0.2)] backdrop-blur sm:-left-8">
             <p className="text-xs tracking-widest text-muted uppercase">Weekly check-in</p>
             <p className="mt-1 font-display text-2xl font-semibold uppercase">
               Plan <span className="text-accent">updated</span>

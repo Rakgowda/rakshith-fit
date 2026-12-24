@@ -1,12 +1,12 @@
 import { faqs } from "@/content/site";
-import { Container, SectionHeading } from "./ui";
+import { Container, SectionHeading, revealDelay } from "./ui";
 
 export function Faq() {
   return (
     <section id="faq" className="py-20 sm:py-28">
       <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
         <SectionHeading eyebrow="FAQ" title="Questions people ask before they start" />
-        <div className="divide-y divide-line border-y border-line">
+        <div data-reveal style={revealDelay(1, 120)} className="divide-y divide-line border-y border-line">
           {faqs.map((f) => (
             <details key={f.q} className="group py-5">
               <summary className="flex cursor-pointer items-center justify-between gap-6 text-lg font-medium">

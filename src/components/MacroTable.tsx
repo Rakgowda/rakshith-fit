@@ -26,7 +26,7 @@ export function MacroTable({ foods }: { foods: Food[] }) {
   const chip = "rounded-full border px-4 py-1.5 text-sm transition";
 
   return (
-    <div className="mt-12">
+    <div data-reveal className="mt-12">
       <div className="flex flex-col gap-4">
         <label htmlFor={searchId} className="sr-only">
           Search foods

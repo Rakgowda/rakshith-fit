@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Oswald } from "next/font/google";
 import { programs, site } from "@/content/site";
+import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { ogImage } from "./og";
 import "./globals.css";
 
@@ -59,7 +60,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${body.variable} ${heading.variable} h-full antialiased`}
+      // The script below adds a class here before React loads.
+      suppressHydrationWarning
     >
+      <head>
+        {/* Turns on the scroll animations (see globals.css). Runs before the
+            page is drawn so nothing flashes. If the app's JavaScript hasn't
+            started within 3 seconds, it turns them off so nothing stays hidden. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var d=document.documentElement;d.classList.add('reveal-ready');setTimeout(function(){if(!window.__revealStarted)d.classList.remove('reveal-ready')},3000)}",
+          }}
+        />
+      </head>
       <body className="flex min-h-full flex-col font-sans">
         <a
           href="#main"
@@ -72,6 +86,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
         {children}
+        <RevealOnScroll />
       </body>
     </html>
   );
