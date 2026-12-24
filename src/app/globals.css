@@ -1,13 +1,16 @@
 @import "tailwindcss";
 
-/* Brand colors: change these to restyle the whole site. */
+/* Brand colors: change these to restyle the whole site. The share picture
+   (src/app/og.png/route.tsx) and the browser bar colour (themeColor in
+   src/app/layout.tsx) use the same values, so update those too. */
 @theme inline {
-  --color-ink: #0b0d0c;
-  --color-panel: #141816;
-  --color-line: #262c29;
-  --color-accent: #c8f53c;
-  --color-accent-strong: #b0e01e;
-  --color-muted: #9aa39e;
+  --color-canvas: #fafaf7; /* page background */
+  --color-surface: #ffffff; /* cards and inputs */
+  --color-subtle: #f2f1ec; /* alternating section backgrounds */
+  --color-line: #e4e2db; /* borders */
+  --color-fg: #161616; /* text and main buttons */
+  --color-muted: #66655f; /* secondary text */
+  --color-accent: #1d6b4f; /* small highlights: labels, ticks, links */
   --font-sans: var(--font-body);
   --font-display: var(--font-heading);
 }
@@ -25,13 +28,13 @@ html {
 }
 
 body {
-  background: var(--color-ink);
-  color: #f2f5f3;
+  background: var(--color-canvas);
+  color: var(--color-fg);
 }
 
 ::selection {
   background: var(--color-accent);
-  color: var(--color-ink);
+  color: var(--color-surface);
 }
 
 /* Hide the default marker on <details> (used by the FAQ and mobile menu). */

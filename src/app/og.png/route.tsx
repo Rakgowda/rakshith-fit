@@ -4,6 +4,7 @@ import { ImageResponse } from "next/og";
 import { hero, site } from "@/content/site";
 import { ogImage } from "../og";
 
+// Colours match src/app/globals.css.
 // The picture shown when the site is shared on WhatsApp, Instagram, LinkedIn
 // and so on (linked from the metadata in layout.tsx). It's built once at
 // build time from the text in site.ts and the coach photo, so it updates by
@@ -28,7 +29,7 @@ export async function GET() {
 
   return new ImageResponse(
     (
-      <div style={{ display: "flex", width: "100%", height: "100%", background: "#0b0d0c", color: "#f2f5f3" }}>
+      <div style={{ display: "flex", width: "100%", height: "100%", background: "#fafaf7", color: "#161616" }}>
         <div
           style={{
             display: "flex",
@@ -40,7 +41,7 @@ export async function GET() {
         >
           <div style={{ display: "flex", fontFamily: "Oswald", fontSize: 44 }}>
             <span>{dot > 0 ? site.brand.slice(0, dot) : site.brand}</span>
-            {dot > 0 ? <span style={{ color: "#c8f53c" }}>{site.brand.slice(dot)}</span> : null}
+            {dot > 0 ? <span style={{ color: "#1d6b4f" }}>{site.brand.slice(dot)}</span> : null}
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div
@@ -53,7 +54,7 @@ export async function GET() {
             >
               {hero.title}
             </div>
-            <div style={{ marginTop: 24, fontFamily: "Inter", fontSize: 26, color: "#9aa39e" }}>
+            <div style={{ marginTop: 24, fontFamily: "Inter", fontSize: 26, color: "#66655f" }}>
               {`${hero.eyebrow} · ${site.coachName}`}
             </div>
           </div>
@@ -63,8 +64,8 @@ export async function GET() {
               alignSelf: "flex-start",
               padding: "12px 28px",
               borderRadius: 999,
-              background: "#c8f53c",
-              color: "#0b0d0c",
+              background: "#161616",
+              color: "#fafaf7",
               fontFamily: "Inter",
               fontSize: 26,
             }}

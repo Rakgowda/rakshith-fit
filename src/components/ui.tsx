@@ -30,11 +30,11 @@ export function SectionHeading({
 }
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg";
 
 export const buttonStyles = {
-  primary: `${base} bg-accent text-ink hover:bg-accent-strong`,
-  secondary: `${base} border border-line text-white hover:border-accent hover:text-accent`,
+  primary: `${base} bg-fg text-canvas hover:bg-accent`,
+  secondary: `${base} border border-line text-fg hover:border-fg hover:text-accent`,
 };
 
 /** Instagram glyph, for links to the coach's profile. */

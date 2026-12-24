@@ -16,11 +16,11 @@ export function Programs() {
             <article
               key={p.name}
               className={`relative flex flex-col rounded-3xl border p-8 ${
-                p.featured ? "border-accent bg-accent/[0.06] shadow-[0_0_60px_-15px] shadow-accent/40" : "border-line bg-panel"
+                p.featured ? "border-fg bg-surface shadow-[0_16px_40px_-20px_rgb(0_0_0/0.25)]" : "border-line bg-surface"
               }`}
             >
               {p.featured ? (
-                <span className="absolute -top-3 left-8 rounded-full bg-accent px-3 py-1 text-xs font-bold tracking-wide text-ink uppercase">
+                <span className="absolute -top-3 left-8 rounded-full bg-fg px-3 py-1 text-xs font-bold tracking-wide text-canvas uppercase">
                   Most popular
                 </span>
               ) : null}

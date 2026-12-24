@@ -11,7 +11,7 @@ export function Footer() {
   ].filter((s) => s.href);
 
   return (
-    <footer className="border-t border-line bg-panel/60">
+    <footer className="border-t border-line bg-subtle">
       <Container className="flex flex-col gap-8 py-12 md:flex-row md:items-start md:justify-between">
         <div className="max-w-sm">
           <p className="font-display text-xl font-semibold tracking-wide uppercase">
@@ -21,7 +21,7 @@ export function Footer() {
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
           {menu.map((item) => (
-            <Link key={item.href} href={item.href} className="hover:text-white">
+            <Link key={item.href} href={item.href} className="hover:text-fg">
               {item.label}
             </Link>
           ))}

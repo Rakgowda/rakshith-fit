@@ -45,13 +45,13 @@ export default function MacrosPage() {
           </Container>
         </section>
 
-        <section id="table" className="border-t border-line/60 bg-panel/60 py-16 sm:py-24">
+        <section id="table" className="border-t border-line/60 bg-subtle py-16 sm:py-24">
           <Container>
             <SectionHeading eyebrow={macrosPage.eyebrow} title={macrosPage.title} intro={macrosPage.intro} />
             <MacroTable foods={foods} />
             <p className="mt-4 text-sm text-muted">{macrosPage.note}</p>
 
-            <div className="mt-16 flex flex-col gap-6 rounded-3xl border border-line bg-ink p-8 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-16 flex flex-col gap-6 rounded-3xl border border-line bg-surface p-8 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="font-display text-2xl font-semibold uppercase">{macrosPage.cta.title}</h2>
                 <p className="mt-2 max-w-xl text-muted">{macrosPage.cta.body}</p>

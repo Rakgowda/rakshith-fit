@@ -54,7 +54,7 @@ function SelectField({
         className={`${className.replace("mt-2 ", "")} cursor-pointer appearance-none truncate pr-11`}
       >
         {options.map((o) => (
-          <option key={o} value={o} className="bg-panel text-white">
+          <option key={o} value={o} className="bg-surface text-fg">
             {o}
           </option>
         ))}
@@ -123,10 +123,10 @@ export function ContactForm({ whatsapp, goals, plans }: Props) {
   }
 
   const field =
-    "mt-2 block h-12 w-full rounded-xl border border-line bg-ink px-4 text-base leading-6 font-normal text-white placeholder:text-muted/60 focus:border-accent focus:outline-none";
+    "mt-2 block h-12 w-full rounded-xl border border-line bg-canvas px-4 text-base leading-6 font-normal text-fg placeholder:text-muted/60 focus:border-fg focus:outline-none";
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-3xl border border-line bg-panel p-6 sm:p-8">
+    <form onSubmit={handleSubmit} className="rounded-3xl border border-line bg-surface p-6 sm:p-8">
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block text-sm font-medium">
           Your name
@@ -153,11 +153,11 @@ export function ContactForm({ whatsapp, goals, plans }: Props) {
             onBlur={() => setPhoneTouched(true)}
             aria-invalid={currentPhoneError ? true : undefined}
             aria-describedby={currentPhoneError ? phoneErrorId : undefined}
-            className={`${field} ${currentPhoneError ? "border-red-400 focus:border-red-400" : ""}`}
+            className={`${field} ${currentPhoneError ? "border-red-600 focus:border-red-600" : ""}`}
             placeholder="98765 43210"
           />
           {currentPhoneError && (
-            <span id={phoneErrorId} className="mt-2 block text-sm font-normal text-red-400">
+            <span id={phoneErrorId} className="mt-2 block text-sm font-normal text-red-600">
               {currentPhoneError}
             </span>
           )}
@@ -192,7 +192,7 @@ export function ContactForm({ whatsapp, goals, plans }: Props) {
         {sentUrl ? (
           <>
             WhatsApp should have opened in a new tab. Just press send there.{" "}
-            <a href={sentUrl} target="_blank" rel="noopener noreferrer" className="text-white underline decoration-accent underline-offset-4">
+            <a href={sentUrl} target="_blank" rel="noopener noreferrer" className="text-fg underline decoration-accent underline-offset-4">
               Didn&apos;t open? Tap here.
             </a>
           </>

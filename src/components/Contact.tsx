@@ -11,7 +11,7 @@ export function Contact() {
           <div className="mt-10 space-y-4 text-muted">
             <p>
               Prefer email?{" "}
-              <a href={`mailto:${site.contact.email}`} className="text-white underline decoration-accent underline-offset-4">
+              <a href={`mailto:${site.contact.email}`} className="text-fg underline decoration-accent underline-offset-4">
                 {site.contact.email}
               </a>
             </p>
@@ -24,7 +24,7 @@ export function Contact() {
                     href={site.contact.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-white underline decoration-accent underline-offset-4"
+                    className="text-fg underline decoration-accent underline-offset-4"
                   >
                     {instagramHandle}
                   </a>

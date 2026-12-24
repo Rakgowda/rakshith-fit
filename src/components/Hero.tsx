@@ -6,15 +6,9 @@ import { Container, CheckIcon, buttonStyles } from "./ui";
 export function Hero() {
   return (
     <section id="top" className="relative overflow-hidden">
-      {/* Background glow and grid */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 right-[-10%] size-[36rem] rounded-full bg-accent/15 blur-3xl" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
-      </div>
-
       <Container className="relative grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-[1.15fr_0.85fr]">
         <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-4 py-1.5 text-sm text-muted">
+          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-sm text-muted">
             <span className="size-2 rounded-full bg-accent" />
             {hero.eyebrow} · {site.coachName}
           </p>
@@ -43,7 +37,7 @@ export function Hero() {
 
         {/* Coach photo: replace src/assets/coach.jpg to change it. */}
         <div className="relative mx-auto w-full max-w-sm lg:max-w-none">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-line bg-panel">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-line bg-surface">
             <Image
               src={coachPhoto}
               alt={`${site.coachName} in the gym`}
@@ -53,9 +47,8 @@ export function Hero() {
               sizes="(min-width: 1024px) 40vw, 384px"
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
           </div>
-          <div className="absolute -bottom-5 -left-4 rounded-2xl border border-line bg-panel/95 p-4 shadow-xl backdrop-blur sm:-left-8">
+          <div className="absolute -bottom-5 -left-4 rounded-2xl border border-line bg-surface/95 p-4 shadow-[0_12px_30px_-12px_rgb(0_0_0/0.2)] backdrop-blur sm:-left-8">
             <p className="text-xs tracking-widest text-muted uppercase">Weekly check-in</p>
             <p className="mt-1 font-display text-2xl font-semibold uppercase">
               Plan <span className="text-accent">updated</span>

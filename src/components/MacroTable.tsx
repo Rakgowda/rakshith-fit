@@ -37,7 +37,7 @@ export function MacroTable({ foods }: { foods: Food[] }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search, e.g. paneer"
-          className="h-11 w-full rounded-full border border-line bg-ink px-5 text-base text-white placeholder:text-muted/60 focus:border-accent focus:outline-none sm:max-w-sm"
+          className="h-11 w-full rounded-full border border-line bg-surface px-5 text-base text-fg placeholder:text-muted/60 focus:border-fg focus:outline-none sm:max-w-sm"
         />
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by food group">
           {categories.map((c) => (
@@ -48,8 +48,8 @@ export function MacroTable({ foods }: { foods: Food[] }) {
               onClick={() => setCategory(c)}
               className={`${chip} ${
                 category === c
-                  ? "border-accent bg-accent font-semibold text-ink"
-                  : "border-line text-muted hover:border-accent hover:text-white"
+                  ? "border-fg bg-fg font-semibold text-canvas"
+                  : "border-line text-muted hover:border-fg hover:text-fg"
               }`}
             >
               {c}
@@ -58,10 +58,10 @@ export function MacroTable({ foods }: { foods: Food[] }) {
         </div>
       </div>
 
-      <div className="mt-6 overflow-x-auto rounded-3xl border border-line bg-ink">
+      <div className="mt-6 overflow-x-auto rounded-3xl border border-line bg-surface">
         <table className="w-full text-left text-[13px] sm:text-base">
           <caption className="sr-only">Calories and macros per 100 grams</caption>
-          <thead className="bg-panel text-[11px] text-muted uppercase sm:text-xs sm:tracking-wider">
+          <thead className="bg-subtle text-[11px] text-muted uppercase sm:text-xs sm:tracking-wider">
             <tr>
               <th scope="col" className="py-3 pr-1 pl-3 font-semibold sm:px-6">
                 Food
@@ -82,7 +82,7 @@ export function MacroTable({ foods }: { foods: Food[] }) {
           </thead>
           <tbody className="divide-y divide-line">
             {shown.map((f) => (
-              <tr key={`${f.name}|${f.state}`} className="hover:bg-panel/60">
+              <tr key={`${f.name}|${f.state}`} className="hover:bg-subtle">
                 <th scope="row" className="py-3 pr-1 pl-3 font-medium sm:px-6">
                   {f.name}
                   {f.state ? <span className="block text-xs font-normal text-muted">{f.state}</span> : null}

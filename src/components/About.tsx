@@ -14,7 +14,7 @@ export function About() {
           ))}
           <ul className="mt-8 grid gap-3">
             {about.credentials.map((c) => (
-              <li key={c} className="flex items-center gap-3 rounded-xl border border-line bg-panel px-4 py-3">
+              <li key={c} className="flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3">
                 <CheckIcon className="text-accent" />
                 {c}
               </li>

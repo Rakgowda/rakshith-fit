@@ -6,7 +6,7 @@ import { MobileMenu } from "./MobileMenu";
 
 export function Navbar() {
   return (
-    <header className="sticky top-0 z-50 border-b border-line/60 bg-ink/85 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-line/60 bg-canvas/85 backdrop-blur">
       <Container className="flex h-16 items-center justify-between">
         <Link href="/" className="font-display text-xl font-semibold tracking-wide uppercase">
           <Logo />
@@ -14,7 +14,7 @@ export function Navbar() {
 
         <nav aria-label="Main" className="hidden items-center gap-7 whitespace-nowrap lg:flex">
           {menu.map((item) => (
-            <Link key={item.href} href={item.href} className="text-sm text-muted transition hover:text-white">
+            <Link key={item.href} href={item.href} className="text-sm text-muted transition hover:text-fg">
               {item.label}
             </Link>
           ))}
@@ -49,12 +49,12 @@ export function Navbar() {
             </summary>
           }
         >
-          <div className="absolute right-0 mt-3 w-60 rounded-2xl border border-line bg-panel p-3 shadow-2xl">
+          <div className="absolute right-0 mt-3 w-60 rounded-2xl border border-line bg-surface p-3 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.2)]">
             {menu.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="block rounded-lg px-3 py-2.5 text-muted hover:bg-line/50 hover:text-white"
+                className="block rounded-lg px-3 py-2.5 text-muted hover:bg-subtle hover:text-fg"
               >
                 {item.label}
               </Link>
@@ -64,7 +64,7 @@ export function Navbar() {
                 href={site.contact.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-muted hover:bg-line/50 hover:text-white"
+                className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-muted hover:bg-subtle hover:text-fg"
               >
                 <InstagramIcon className="size-4" />
                 Instagram

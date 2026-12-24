@@ -79,14 +79,14 @@ function NumberField({
           placeholder={placeholder}
           aria-describedby={error || hint ? hintId : undefined}
           aria-invalid={error ? true : undefined}
-          className={`block h-12 w-full rounded-xl border bg-ink px-4 pr-16 text-base text-white placeholder:text-muted/60 focus:outline-none ${
-            error ? "border-red-400 focus:border-red-400" : "border-line focus:border-accent"
+          className={`block h-12 w-full rounded-xl border bg-canvas px-4 pr-16 text-base text-fg placeholder:text-muted/60 focus:outline-none ${
+            error ? "border-red-600 focus:border-red-600" : "border-line focus:border-fg"
           }`}
         />
         <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-muted">{unit}</span>
       </div>
       {error || hint ? (
-        <p id={hintId} className={`mt-2 text-sm ${error ? "text-red-400" : "text-muted"}`}>
+        <p id={hintId} className={`mt-2 text-sm ${error ? "text-red-600" : "text-muted"}`}>
           {error || hint}
         </p>
       ) : null}
@@ -132,14 +132,14 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
 
   const chip = "rounded-full border px-4 py-2 text-sm transition";
   const chipState = (on: boolean) =>
-    on ? "border-accent bg-accent font-semibold text-ink" : "border-line text-muted hover:border-accent hover:text-white";
+    on ? "border-fg bg-fg font-semibold text-canvas" : "border-line text-muted hover:border-fg hover:text-fg";
   const rangeError = (name: string, unit: string, { min, max }: { min: number; max: number }) =>
     `Enter ${name} between ${min} and ${max} ${unit}.`;
 
   return (
     <div className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
       {/* Inputs */}
-      <div className="rounded-3xl border border-line bg-panel p-6 sm:p-8">
+      <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8">
         <NumberField
           label="Your weight"
           unit="kg"
@@ -213,7 +213,7 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
       </div>
 
       {/* Result */}
-      <div className="rounded-3xl border border-accent/60 bg-accent/[0.06] p-6 sm:p-8" aria-live="polite">
+      <div className="rounded-3xl border border-accent/25 bg-accent/[0.05] p-6 sm:p-8" aria-live="polite">
         {ready ? (
           <>
             <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">Your daily target</p>
@@ -222,11 +222,11 @@ export function ProteinCalculator({ goals, examples, height, age }: Props) {
             </p>
             <p className="mt-2 text-muted">
               protein a day ({perKgMin}–{perKgMax} g per kg{raisedForAge ? `, raised for age ${age.olderFrom}+` : ""}).
-              That&apos;s about <span className="font-semibold text-white">{perMeal} g per meal</span> over {meals} meals.
+              That&apos;s about <span className="font-semibold text-fg">{perMeal} g per meal</span> over {meals} meals.
             </p>
             {adjusted ? (
-              <p className="mt-3 rounded-xl border border-line bg-ink/60 px-4 py-3 text-sm text-muted">
-                Based on <span className="font-semibold text-white">{basisKg} kg</span>, a healthy weight for your height,
+              <p className="mt-3 rounded-xl border border-line bg-canvas px-4 py-3 text-sm text-muted">
+                Based on <span className="font-semibold text-fg">{basisKg} kg</span>, a healthy weight for your height,
                 not your current {weight.value} kg. Protein needs follow muscle, not body fat.
               </p>
             ) : null}
