@@ -27,7 +27,7 @@ export const site = {
 
 // Menu links. "/#about" means the About section of the home page, so the
 // links work from every page. "/macros" is its own page (the nutrition
-// tools: protein and BMR calculators and the food macros table).
+// tools: protein, BMR and water calculators and the food macros table).
 /** "@rakshith.fit" from the Instagram address, or "" if there isn't one. */
 export const instagramHandle = site.contact.instagram
   ? `@${new URL(site.contact.instagram).pathname.split("/").filter(Boolean)[0] ?? ""}`
@@ -329,11 +329,38 @@ export const bmrCalculator = {
   note: "These are estimates, usually within about 10% for most people. Eat at your target for 2 to 3 weeks, watch your weight, and adjust by 100 to 200 kcal if it isn't moving the way you want.",
 };
 
+// The water intake calculator on the /macros page. Daily water is
+// `mlPerKg` (a range) times body weight, plus extra for exercise and hot
+// weather. It counts all drinks; food adds roughly another fifth on top.
+export const waterCalculator = {
+  eyebrow: "Water calculator",
+  title: "How much water should you drink?",
+  intro:
+    "Your daily water target from your weight, how much you exercise and the weather where you live, in litres and glasses.",
+  mlPerKg: { min: 30, max: 35 },
+  exercise: {
+    mlPer30Min: 350,
+    options: [
+      { label: "None", minutes: 0 },
+      { label: "30 min", minutes: 30 },
+      { label: "1 hour", minutes: 60 },
+      { label: "1.5 hours", minutes: 90 },
+      { label: "2 hours+", minutes: 120 },
+    ],
+  },
+  climate: [
+    { label: "Mild", extraMl: 0 },
+    { label: "Hot or humid", extraMl: 500 },
+  ],
+  glassMl: 250,
+  note: "A general guide. Tea, coffee, milk and buttermilk count towards it, and food like dal, fruit and curd adds more. Pale yellow urine means you're drinking enough. If you have kidney, heart or liver problems, ask your doctor how much to drink.",
+};
+
 // The /macros page.
 export const macrosPage = {
-  metaTitle: "Protein and BMR calculators, food macros per 100 g",
+  metaTitle: "Protein, BMR and water calculators, food macros per 100 g",
   metaDescription:
-    "Work out your daily protein target, your BMR and daily calories, then look up calories, protein, carbs and fat per 100 g for 70+ everyday foods: dals, paneer, rice, atta, poha, chicken, eggs and more.",
+    "Work out your daily protein target, your BMR and daily calories and how much water to drink, then look up calories, protein, carbs and fat per 100 g for 70+ everyday foods: dals, paneer, rice, atta, poha, chicken, eggs and more.",
   eyebrow: "Food macros",
   title: "Protein, carbs and fat per 100 g",
   intro:

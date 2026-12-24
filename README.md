@@ -2,7 +2,7 @@
 
 A one-page website for an online personal trainer, built with Next.js 16 (App Router), TypeScript and Tailwind CSS 4.
 
-Home page sections: hero, about the coach, how online coaching works, programs, client stories, FAQ and a booking form that sends enquiries to WhatsApp. A second page, `/macros` (menu: "Nutrition"), has a protein calculator, a BMR and daily calories calculator, and a searchable table of food macros per 100 g.
+Home page sections: hero, about the coach, how online coaching works, programs, client stories, FAQ and a booking form that sends enquiries to WhatsApp. A second page, `/macros` (menu: "Nutrition"), has a protein calculator, a BMR and daily calories calculator, a water intake calculator, and a searchable table of food macros per 100 g.
 
 ## Run it locally
 
@@ -24,6 +24,7 @@ Almost everything you'll change is in **`src/content/site.ts`**: brand, contact 
 - **Food macros:** the `/macros` page's table of calories, protein, carbs and fat per 100 g is the `foods` list in `site.ts` (page text is `macrosPage`). Add or edit rows there; a new `category` gets its own filter button automatically.
 - **Protein calculator:** the goals and their grams-per-kg ranges, and the example foods it shows for one meal, are `proteinCalculator` in `site.ts`. Example foods must match a row in `foods` (the build stops and tells you if one doesn't). Optional height and age adjust the target: above a BMI of 27.5 it uses the weight at BMI 23 for that height, from 65 the minimum rises to 1.0–1.2 g/kg, and under 18 it shows a note instead of a number. Those thresholds are `height` and `age` in `proteinCalculator`.
 - **BMR calculator:** uses the Mifflin-St Jeor formula, then multiplies by the activity level for maintenance calories. The activity levels, their multipliers and the fat-loss and muscle-gain percentages are `bmrCalculator` in `site.ts`. A fat-loss target never goes below BMR. Weight, height and age are shared with the protein calculator.
+- **Water calculator:** 30–35 ml per kg of body weight, plus 350 ml per 30 minutes of exercise and 500 ml for hot or humid weather, shown in litres and 250 ml glasses. All of these numbers are `waterCalculator` in `site.ts`. Weight is shared with the other calculators.
 - **Colours:** the theme is a light, minimal palette set at the top of `src/app/globals.css`: `canvas` (page background), `surface` (cards), `subtle` (alternating sections), `line` (borders), `fg` (text and main buttons), `muted` (secondary text) and `accent` (the green used for small highlights). The share picture (`src/app/og.png/route.tsx`) and `themeColor` in `src/app/layout.tsx` repeat these values, so change them there too.
 - **Animation:** the hero animates in on load, and anything with a `data-reveal` attribute fades up when scrolled into view (add `style={revealDelay(i)}` to stagger a row). The styles are at the bottom of `src/app/globals.css`. People who turn on "reduce motion" on their device see no animation, and nothing is hidden if JavaScript is off.
 - **Fonts:** Inter for text and Oswald for headings, set in `src/app/layout.tsx`.

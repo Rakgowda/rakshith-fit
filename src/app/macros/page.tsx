@@ -5,9 +5,10 @@ import { Footer } from "@/components/Footer";
 import { MacroTable } from "@/components/MacroTable";
 import { ProteinCalculator, type ProteinExample } from "@/components/ProteinCalculator";
 import { BmrCalculator } from "@/components/BmrCalculator";
+import { WaterCalculator } from "@/components/WaterCalculator";
 import { BodyStatsProvider } from "@/components/calculator-kit";
 import { ArrowIcon, Container, SectionHeading, buttonStyles } from "@/components/ui";
-import { bmrCalculator, foods, macrosPage, proteinCalculator } from "@/content/site";
+import { bmrCalculator, foods, macrosPage, proteinCalculator, waterCalculator } from "@/content/site";
 
 // Look up the calculator's example foods in the table, so their numbers
 // always match. A typo in site.ts fails the build instead of showing nothing.
@@ -41,6 +42,7 @@ export default function MacrosPage() {
                 {[
                   { href: "#protein", label: "Protein calculator" },
                   { href: "#bmr", label: "BMR & calories" },
+                  { href: "#water", label: "Water" },
                   { href: "#table", label: "Food macros" },
                 ].map((l) => (
                   <a
@@ -75,9 +77,25 @@ export default function MacrosPage() {
               <p className="mt-4 text-sm text-muted">{bmrCalculator.note}</p>
             </Container>
           </section>
+          <section id="water" className="border-t border-line/60 py-16 sm:py-24">
+            <Container>
+              <SectionHeading
+                eyebrow={waterCalculator.eyebrow}
+                title={waterCalculator.title}
+                intro={waterCalculator.intro}
+              />
+              <WaterCalculator
+                mlPerKg={waterCalculator.mlPerKg}
+                exercise={waterCalculator.exercise}
+                climate={waterCalculator.climate}
+                glassMl={waterCalculator.glassMl}
+              />
+              <p className="mt-4 text-sm text-muted">{waterCalculator.note}</p>
+            </Container>
+          </section>
         </BodyStatsProvider>
 
-        <section id="table" className="border-t border-line/60 py-16 sm:py-24">
+        <section id="table" className="border-t border-line/60 bg-subtle py-16 sm:py-24">
           <Container>
             <SectionHeading eyebrow={macrosPage.eyebrow} title={macrosPage.title} intro={macrosPage.intro} />
             <MacroTable foods={foods} />

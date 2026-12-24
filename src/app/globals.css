@@ -81,6 +81,15 @@ summary {
   }
 }
 
+@keyframes glass-fill {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: none;
+  }
+}
+
 @theme inline {
   --animate-rise: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-float: float 6s ease-in-out infinite;
@@ -96,6 +105,11 @@ summary {
   html.reveal-ready [data-reveal].revealed {
     animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  /* Water calculator: each glass fills up as it appears. */
+  .glass-water {
+    animation: glass-fill 0.6s ease-out both;
   }
 
   /* FAQ answers and the phone menu ease in when opened. */
