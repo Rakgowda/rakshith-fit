@@ -27,7 +27,10 @@ export function RevealOnScroll() {
           }
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
+      // Reveal as soon as any part is on screen (above the bottom 8%). A
+      // share-of-the-element threshold would never be met by elements taller
+      // than the screen, like the food table on a phone.
+      { rootMargin: "0px 0px -8% 0px", threshold: 0 },
     );
     items.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
