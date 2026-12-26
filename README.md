@@ -46,11 +46,11 @@ The form doesn't need a backend. When someone submits it, WhatsApp opens with th
 
 ## Deploy
 
-**Vercel (easiest):** push the folder to a GitHub repository, import it at vercel.com/new, and press Deploy. No settings are needed. Add your domain in the project's Domains settings.
+**Vercel (easiest):** push the folder to a GitHub repository, import it at vercel.com/new, and press Deploy. No settings are needed. Add your domain in the project's Domains settings. This site's main address is https://rakshith-fit.vercel.app, updated on every push to `main`. After connecting a domain, change `url` in `src/content/site.ts` to it, so link previews and search engines use it.
 
 **GitHub Pages:** the workflow in `.github/workflows/deploy-pages.yml` builds the static site and publishes it on every push to `main`. Turn it on once in the repo's Settings > Pages by setting Source to "GitHub Actions". On GitHub's free plan the repository has to be public for Pages to work. The site is then at `https://<your-user>.github.io/<repo>/`.
 
-If you later point your own domain (like rakshith.fit) at GitHub Pages, change `BASE_PATH` in the workflow to `""`, because the site will be served from the root instead of a sub-folder. Also change `url` in `src/content/site.ts` to the new address (like `https://rakshith.fit`), so link previews and search engines use it.
+If you later point your own domain (like rakshith.fit) at GitHub Pages, change `BASE_PATH` in the workflow to `""`, because the site will be served from the root instead of a sub-folder. Change `url` in `src/content/site.ts` too.
 
 **Any other static host (Netlify, cPanel, S3):** build plain HTML files and upload the `out` folder.
 

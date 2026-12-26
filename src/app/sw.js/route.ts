@@ -21,7 +21,8 @@ const pagesFor = (prefix) => [base + prefix, base + prefix + "macros/"];
 async function pagesToSave() {
   const prefixes = new Set([""]);
   for (const client of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) {
-    const path = new URL(client.url).pathname;
+    // Some hosts serve "/kn/", others (like Vercel) "/kn".
+    const path = new URL(client.url).pathname.replace(/\\/?$/, "/");
     for (const l of LANGS) if (path.startsWith(base + l + "/")) prefixes.add(l + "/");
   }
   return [...prefixes].flatMap(pagesFor);
@@ -35,6 +36,16 @@ const pageKey = (url) => {
   return u.origin + path;
 };
 
+// Browsers refuse to open a saved page that came through a redirect (Vercel
+// sends "/macros/" to "/macros"), so save a plain copy of those.
+const savePage = async (cache, res) => {
+  const copy = res.clone();
+  await cache.put(
+    pageKey(res.url),
+    res.redirected ? new Response(await copy.blob(), { status: res.status, headers: res.headers }) : copy,
+  );
+};
+
 const isAsset = (url) =>
   url.pathname.startsWith(base + "_next/static/") || /\\.(png|jpe?g|webp|avif|svg|ico|woff2?)$/.test(url.pathname);
 
@@ -46,7 +57,7 @@ self.addEventListener("install", (event) => {
         try {
           const res = await fetch(page, { cache: "no-cache" });
           if (!res.ok) continue;
-          await cache.put(pageKey(res.url), res.clone());
+          await savePage(cache, res);
           // Save everything the page needs to draw: scripts, styles, images.
           const html = await res.text();
           const urls = new Set();
@@ -96,7 +107,7 @@ self.addEventListener("fetch", (event) => {
         const cache = await caches.open(CACHE);
         try {
           const res = await fetch(req);
-          if (res.ok) cache.put(pageKey(res.url), res.clone());
+          if (res.ok) event.waitUntil(savePage(cache, res));
           return res;
         } catch {
           return (await cache.match(pageKey(req.url))) || (await cache.match(pageKey(base))) || Response.error();

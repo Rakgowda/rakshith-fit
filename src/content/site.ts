@@ -10,7 +10,7 @@ export const site = {
   // Where the site is hosted, with no slash at the end. Used for link
   // previews and search engines. After buying a domain, see "Deploy" in
   // the README.
-  url: "https://rakgowda.github.io/rakshith-fit",
+  url: "https://rakshith-fit.vercel.app",
   coachName: "Coach Rakshith",
   city: "Bengaluru",
   tagline: "Online strength coaching for people who work at a desk.",
