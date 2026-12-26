@@ -32,7 +32,7 @@ export const site = {
   // Visitor counts (umami.is). Paste the Website ID from Umami, under
   // Settings > Websites. Leave "" to turn counting off.
   analytics: {
-    umamiWebsiteId: "",
+    umamiWebsiteId: "315dd36e-bb05-4eea-863a-6a4a2b3d43a2",
     umamiScript: "https://cloud.umami.is/script.js",
   },
 };
