@@ -15,7 +15,7 @@ export function Hero({ c }: { c: Content }) {
   const afterTitle = 150 + words.length * 60;
   return (
     <section id="top" className="relative overflow-hidden">
-      <Container className="relative grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-[1.15fr_0.85fr]">
+      <Container className="relative grid items-center gap-12 pt-8 pb-20 sm:pt-14 sm:pb-28 lg:grid-cols-[1.15fr_0.85fr]">
         <div>
           <p
             style={delay(0)}
