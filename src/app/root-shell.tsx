@@ -3,6 +3,7 @@ import type { Viewport } from "next";
 import { Inter, Oswald } from "next/font/google";
 import { site } from "@/content/site";
 import { getContent, type Locale } from "@/content/i18n";
+import { Analytics } from "@/components/Analytics";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { ServiceWorker } from "@/components/InstallApp";
@@ -90,6 +91,7 @@ export function RootShell({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: headScript(lang) }} />
+        <Analytics />
       </head>
       <body className="flex min-h-full flex-col font-sans">
         <UiProvider ui={c.ui}>

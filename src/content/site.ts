@@ -28,6 +28,13 @@ export const site = {
     instagram: "https://www.instagram.com/rakshith.fit/",
     youtube: "",
   },
+
+  // Visitor counts (umami.is). Paste the Website ID from Umami, under
+  // Settings > Websites. Leave "" to turn counting off.
+  analytics: {
+    umamiWebsiteId: "",
+    umamiScript: "https://cloud.umami.is/script.js",
+  },
 };
 
 // Menu links. "/#about" means the About section of the home page, so the

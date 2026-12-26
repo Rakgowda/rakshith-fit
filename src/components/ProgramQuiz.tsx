@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import type { Program, QuizOption } from "@/content/site";
 import { fill } from "@/content/i18n";
+import { track } from "./track";
 import { ArrowIcon, ChatIcon, CheckIcon, buttonStyles } from "./ui";
 import { useUi } from "./UiProvider";
 
@@ -44,6 +45,18 @@ export function ProgramQuiz({ programs, questions, whatsapp, text }: Props) {
   const go = (next: number[]) => {
     setAnswers(next);
     requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: true }));
+  };
+
+  const answer = (i: number) => {
+    const next = [...answers, i];
+    go(next);
+    if (next.length === questions.length)
+      track("quiz-finished", {
+        plan: suggestProgram(
+          programs,
+          next.map((a, q) => questions[q].options[a]),
+        ).id,
+      });
   };
 
   const picked = answers.map((a, i) => questions[i].options[a]);
@@ -97,7 +110,7 @@ export function ProgramQuiz({ programs, questions, whatsapp, text }: Props) {
               <button
                 key={o.label}
                 type="button"
-                onClick={() => go([...answers, i])}
+                onClick={() => answer(i)}
                 className="group flex items-center justify-between gap-4 rounded-2xl border border-line px-5 py-4 text-left transition hover:-translate-y-0.5 hover:border-fg"
               >
                 <span className="font-medium">{o.label}</span>

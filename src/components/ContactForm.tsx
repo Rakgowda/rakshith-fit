@@ -3,6 +3,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { fill } from "@/content/i18n";
 import type { Ui } from "@/content/ui";
+import { track } from "./track";
 import { buttonStyles } from "./ui";
 import { useUi } from "./UiProvider";
 
@@ -122,6 +123,7 @@ export function ContactForm({ whatsapp, goals, plans }: Props) {
     const url = `https://wa.me/${whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
     window.open(url, "_blank", "noopener,noreferrer");
     setSentUrl(url);
+    track("form-sent");
   }
 
   const field =
